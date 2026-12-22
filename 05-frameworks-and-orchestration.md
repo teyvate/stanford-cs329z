@@ -9,13 +9,13 @@
 
 ---
 
-## [00:00:05] 为什么需要框架抽象？从手写反向传播到 Agent 工程化
+## 5.1 为什么需要框架抽象？从手写反向传播到 Agent 工程化
 
 今天是一堂高度贴近实战的编程课，主题是**框架与编排（Frameworks & Orchestration）**。
 
 先做一个类比：大家都用过 PyTorch。如果只用原生 Python 和 NumPy 手写神经网络的反向传播，你必须亲自推导并编写每一层权重的梯度计算；而在 PyTorch 中，你只需写好前向传播（forward pass），最后调用一行 `loss.backward()` 即可。底层的数学依然存在、依然值得理解，但你不必每次从零手写。**框架的价值就在于把底层系统细节抽象封装起来**。在整门课的其他章节里，我们会深入拆解底层机制；而今天的目标，是掌握工业界主流的 Agent 工程框架与编排工具。
 
-### 什么是“工程化构建”AI 系统？（三大支柱与自主性光谱）
+### 5.1.1 什么是“工程化构建”AI 系统？（三大支柱与自主性光谱）
 
 “拼凑出一个能跑的 Agent”与“**工程化（Engineer）**一个 AI 系统”有本质区别。搭建一个原型可以不需要数据和评估，但真正工程化的 AI 系统必须同时立起三大支柱：
 1. **系统/模型本身（System or Model）**：语言模型、复合 AI 系统或 Agent；
@@ -37,7 +37,7 @@
 
 ---
 
-## [00:09:10] 工作流与编程框架（一）：DSPy 实战详解
+## 5.2 工作流与编程框架（一）：DSPy 实战详解
 
 全堂课的代码演示围绕同一个具体场景展开：我们用 Claude 构建了一个迷你日历应用 **TinyCal**（提供添加、删除、移动日程等 API），分别用 DSPy、LangGraph 和 Temporal 实现“从邮件自动提取日程并写入日历”的工作流与 Agent。
 
@@ -49,7 +49,7 @@ Michael 坦承自己曾参与过 DSPy（尤其是优化器部分）的研发，�
 2. **Modules（模块，定义 How）**：将签名与程序逻辑、推理策略（如直接预测、思维链、ReAct）组合成可调用函数；
 3. **Optimizers（优化器）**：基于数据和评估指标，自动优化程序中的提示词或模型权重。
 
-### 1. Signatures：类型化的输入输出契约
+### 5.2.1 Signatures：类型化的输入输出契约
 
 最简单的字符串签名只需一行：`dspy.Predict("message -> response")`。若用于情感分类，写成 `"message -> sentiment"` 虽然能跑，但输出可能出现大小写不统一（如 `positive` vs. `Negative`）。解决方法是引入**强类型签名**（或直接升级为 `dspy.Signature` 类）：
 
@@ -68,7 +68,7 @@ class ExtractEvent(dspy.Signature):
 - *模型怎么知道字段的语义？* 仅靠**变量名、类型注解、字段的 `desc` 描述**以及类的 **docstring**（DSPy 将类的 docstring 直接作为该模块的 System Prompt）。
 - *为什么把 System Prompt 写在 docstring 里而不是作为一个字段？* 助教与老师共同解释：因为每个 Signature 只能有一个系统提示词，写在 docstring 里从语法结构上杜绝了用户声明多个或类型写错（如标成 `float`）的可能，读起来也直观；不过同学也敏锐指出，这在某种程度上模糊了“文档注释”与“可执行代码”的边界。
 
-### 2. Modules：推理策略与 Python 逻辑组合
+### 5.2.2 Modules：推理策略与 Python 逻辑组合
 
 同样的 `ExtractEvent` 签名，把 `dspy.Predict` 换成 `dspy.ChainOfThought(ExtractEvent)`，DSPy 就会自动在目标输出字段之前插入一个 `reasoning` 字段，强迫模型先推理再填表。
 
@@ -77,7 +77,7 @@ class ExtractEvent(dspy.Signature):
 - 用普通 Python `if` 判断如果缺少名称/日期/开始时间就直接返回“未找到事件”；
 - 否则调用另一个 `self.pick_emoji` 模块挑一个最合适的表情符号（如“牙医”匹配 🦷），再调用 `TinyCal` SDK 写入日历。
 
-### 3. Optimizers：用数据与指标自动“编译”提示词
+### 5.2.3 Optimizers：用数据与指标自动“编译”提示词
 
 接下来是 DSPy 最惊艳的能力。刚才用 `GPT-5.4-nano` 在 20 封测试邮件上拿到了 **100%** 准确率；如果我们想换一个更便宜、可本地部署的小型开源模型 **Gemma 3 12B** 呢？
 - 准备 50 封带真值标注的合成邮件（30 条训练集、20 条测试集）封装为 `dspy.Example`；
@@ -91,7 +91,7 @@ class ExtractEvent(dspy.Signature):
 - *优化器会不会吐出怪异的“乱码/越狱”提示词？* 早期确实出现过，例如曾有优化器为了提升数学题得分，自动写出了“你是一名星际舰队舰长（Star Trek）”的荒诞人设且确实有效。随着模型变强这类现象减少了很多，但核心教训是：**如果你的评估指标存在漏洞（hackable），优化器一定会钻空子**。
 - *可复现性*：DSPy 内置本地磁盘缓存，相同输入与超参数会命中缓存；若无缓存则每次优化结果非确定性。
 
-### 4. 用 DSPy 一行构建 Agent（ReAct 与 RLM）
+### 5.2.4 用 DSPy 一行构建 Agent（ReAct 与 RLM）
 
 从工作流迈向 Agent，只需将工具函数列表传给内置模块：
 - **`dspy.ReAct("request -> summary", tools=tinycal_tools)`**：输入一句复杂需求“在 10 月 7 日下午课后帮我约 John 喝 30 分钟咖啡，并给所有课程加上书本 emoji”，Agent 自主完成多步查询与修改。
@@ -99,7 +99,7 @@ class ExtractEvent(dspy.Signature):
 
 ---
 
-## [00:42:20] 工作流与编程框架（二）：LangGraph 实战详解
+## 5.3 工作流与编程框架（二）：LangGraph 实战详解
 
 接下来切换到工业界另一大主流框架 **LangGraph**。如果说 DSPy 偏重“用 Python 写控制流 + 声明式签名与自动优化”，LangGraph 则更像**显式状态机与图编排引擎**，介于 DSPy 与底层持久化编排之间。
 
@@ -119,7 +119,7 @@ LangGraph 的四大核心原语：
 
 ---
 
-## [00:55:35] 开源 Agent Harness 生态：脚手架如何决定成败
+## 5.4 开源 Agent Harness 生态：脚手架如何决定成败
 
 进入自主性光谱的最右侧——**Agent Harness（Agent 脚手架/运行壳）**。回顾第 1 讲，除了底层 LLM 和外部环境之外，围绕模型构建的工具集、记忆管理、上下文策略、执行方式和循环控制，统称为 Agent Harness。
 
@@ -132,7 +132,7 @@ LangGraph 的四大核心原语：
 | **Pi Agent** | 仅 **4 个工具**（`read`, `write`, `edit`, `bash`），系统提示词严格控制在 1,000 tokens 以内；无权限拦截系统 | **树状历史（Tree）而非线性列表**——允许回溯到任意早期消息开启新分支 | 刻意保持简单，没有 Plan 模式也没有子 Agent 工具 |
 | **OpenClaw** | 作为单一长生命周期 **Gateway 进程**接管所有聊天渠道 | 通过 Markdown 文件构建人格与记忆（`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md`）注入系统提示词 | 每 **30 分钟定时心跳唤醒**（无事则回复 `NO_REPLY` 保持静默）；每晚 **凌晨 3 点** 后台任务整理当日笔记归档至 `MEMORY.md` |
 
-### Harness Tax：同一个模型，换个脚手架差距有多大？
+### 5.4.1 Harness Tax：同一个模型，换个脚手架差距有多大？
 
 ![Slide 86: Terminal-Bench 2 上同一模型在不同 Harness（Pi、Codex、Claude Code）下的成本与成功率对比](./lec05/slides_png/slide_86.png)
 
@@ -141,7 +141,7 @@ LangGraph 的四大核心原语：
 - **Claude Opus 4.8**：Pi 与 Codex 均达到 **72.2%**（成本仅 \$0.76 / \$0.85），反而高过 Claude Code 的 **68.9%**（\$0.90）；
 - **Claude Haiku 4.5**：Pi 拿下 **47.8%**，而 Codex 跌至 **31.1%**——同一小模型相差近 **17 个百分点**！
 
-### 前沿探索：Meta-Harness（让模型自己写脚手架）
+### 5.4.2 前沿探索：Meta-Harness（让模型自己写脚手架）
 
 ![Slide 88: Meta-Harness 自动搜索进化脚手架在文本分类与 TerminalBench-2 上的表现](./lec05/slides_png/slide_88.png)
 
@@ -151,11 +151,11 @@ LangGraph 的四大核心原语：
 
 ---
 
-## [01:02:20] 编排、持久化执行与可观测性（Temporal & Telemetry）
+## 5.5 编排、持久化执行与可观测性（Temporal & Telemetry）
 
 为什么需要重型编排与遥测？因为 LLM 能独立解决的任务时长（按人类耗时折算）正在呈指数级拉长。当一个 Agent 需要在后台连续跑几十分钟甚至几小时，如果宿主机宕机、网络抖动或某个 API 偶发超时，没有持久化基础设施的系统注定前功尽弃。
 
-### 持久化执行引擎：Temporal
+### 5.5.1 持久化执行引擎：Temporal
 
 **Temporal** 将经典分布式软件工程的容错理念引入了 Agent 编排：
 
@@ -168,7 +168,7 @@ LangGraph 的四大核心原语：
 
 在随堂演示（`localhost:8233` Temporal Web UI）中，Michael 故意模拟了一个不稳定的 `pick_emoji` worker：界面清晰记录了时间轴——提取日程完成后，`pick_emoji` 连续失败并自动重试了 3 次，耗时 2 秒最终恢复成功并继续写入日历，全过程无需人工干预，且每一步输入输出与时间戳都清晰可查。
 
-### 可观测性框架（Observability）
+### 5.5.2 可观测性框架（Observability）
 
 除了 Temporal 自带的执行历史外，专门面向 LLM/Agent 调试与监控的可观测性平台还包括：
 - **MLflow**：完整记录每次模型调用的输入、输出与调用树；
@@ -179,11 +179,11 @@ LangGraph 的四大核心原语：
 
 ---
 
-## [01:07:50] 最佳实践与框架的局限性
+## 5.6 最佳实践与框架的局限性
 
 课程最后总结了四条极为务实的工程最佳实践，以及使用框架时必须警惕的陷阱：
 
-### 四大工程最佳实践
+### 5.6.1 四大工程最佳实践
 
 1. **保持简单（Keep it Simple）**：并不是所有问题都需要全自主 Agent！如果任务边界清晰（如“把所有收到的邮件自动同步进日历”），确定性的**工作流**更可靠、更好调试；只有面对开放式需求（如“当我的私人日程管家”）才需要升级到 Agent。甚至当你拥有大量高质量标注数据时，有时最右边的 Agent 和中间的工作流都不如回到光谱最左侧——直接微调一个端到端专用模型。
 2. **让失败可观测、可恢复（Make Failures Observable and Recoverable）**：全面追踪模型调用、工具调用、状态变更与错误；设置严格的超时、重试上限与执行预算；更重要的是**把报错信息直接抛回给 Agent 让它自我修正**（正如 Claude Code 的做法）。
@@ -194,7 +194,7 @@ LangGraph 的四大核心原语：
 3. **以评估驱动一切（Run Evaluations）**：评估不仅是验收工具，更是优化的前提（没有 `event_metric`，DSPy 优化器就无从谈起）。尽早为你的课程项目搭建贴合**自定义业务领域（Custom Domain Eval）**的测试集——如果你在做日程助手，就测日程评估集，不要盲目去刷 SWE-bench；同时兼顾准确率、成本与延迟，务必覆盖边缘案例与故障场景，别只测一帆风顺的 happy path。
 4. **把工程化当成闭环循环**：`Build → Run → Evaluate → Improve`，永远不要指望第一版就是终版。
 
-### 警惕框架的三大局限性
+### 5.6.2 警惕框架的三大局限性
 
 ![Slide 129: 框架抽象的局限性与经典“Show Me The Prompt”梗图](./lec05/slides_png/slide_129.png)
 

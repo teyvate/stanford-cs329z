@@ -10,7 +10,7 @@
 
 ---
 
-## [00:00:05] 开场与大语言模型技术栈（The LLM Stack）
+## 2.1 开场与大语言模型技术栈（The LLM Stack）
 
 欢迎来到 CS329Z 的第二讲。我是主讲之一 Michael Ryan，今天我们要讲的主题是 **LLMs for Builders（面向构建者的大语言模型）**。
 
@@ -27,9 +27,9 @@
 
 ---
 
-## [00:03:55] 什么是语言模型与采样解码策略
+## 2.2 什么是语言模型与采样解码策略
 
-### 语言模型的数学本质 `[00:04:00]`
+### 2.2.1 语言模型的数学本质
 
 回归最底层的定义，一个语言模型所做的事情其实非常纯粹——**计算一个 Token 序列的概率**：
 
@@ -37,14 +37,14 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 你可以先粗略把 Token 理解成词。例如对于句子 *"The class was about agents."*：模型先给出 $P(\text{"The"}) = 0.0377$，再给出条件概率 $P(\text{"class"} \mid \text{"The"}) = 0.1$，以此类推，把序列中每个 Token 在前文条件下的概率连乘起来，就是整段文本的概率（工程实现中因为连乘极小概率会导致数值下溢，通常改为对数概率求和 $\sum \log P$）。
 
-### 生成式（Generative）vs. 判别式（Discriminative）`[00:05:25]`
+### 2.2.2 生成式（Generative）vs. 判别式（Discriminative）
 
 - **判别式模型**（如逻辑回归、SVM、分类器）学习的是类别之间的边界（比如在猫狗图片之间画一条分界线）；
 - **生成式模型**学习的是数据本身的概率分布，既能评估一组像素“像猫”的概率有多高，也能直接采样生成新的样本。
 
 课堂思考题：上面那个建模 Token 序列概率的语言模型，属于生成式还是判别式？虽然从单步看它像是在词表里做分类（边界略显模糊），但因为它可以对**任意 Token 序列建模联合概率分布**并从中采样生成文本，因此语言模型本质上是**生成式模型**。
 
-### 自回归采样与解码策略（Decoding Strategies）`[00:07:35]`
+### 2.2.3 自回归采样与解码策略（Decoding Strategies）
 
 给定前缀 `"The class was about"`，模型会输出整个词表（现代模型常见约 128K 个 Token）上的概率分布（例如 `to: 0.3171`、`as: 0.0491` 等）。选出下一个 Token（如 `to`）拼回序列尾部变成 `"The class was about to"`，再继续预测下一个（如 `be`、`begin`、`go`、`start`、`get`），如此循环。
 
@@ -64,7 +64,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 **选型权衡**：温度和 Top-p / Top-k 负责控制多样性——数学与代码这类答案确定性高的任务适合**低温度**，创意写作适合**高温度**；而 Beam Search 则需要结合算力预算权衡。
 
-### 课堂 Q&A `[00:11:45]`
+### 2.2.4 课堂 Q&A
 
 - **问：温度的取值有固定上下界（比如 0 到 2）吗？**
   - **答**：没有硬性上限，它本质只是一个缩放因子，用来把尖锐的分布拉平或压尖，因此不同数值并没有绝对通用的直观含义。
@@ -79,11 +79,11 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ---
 
-## [00:16:05] 语言模型架构：Transformer、自注意力与线性注意力
+## 2.3 语言模型架构：Transformer、自注意力与线性注意力
 
 早期的语言模型架构从 2010 年前的 **N-gram 统计模型**（纯靠统计词频共现算条件概率），演进到 2003 年首个神经网络语言模型、2010 年 RNN、2014 年 LSTM。如今统治现代大模型的则是 Google 2017 年在 *Attention Is All You Need* 中提出的 **Transformer**。原论文采用 Encoder–Decoder 架构，但现代大语言模型绝大多数是 **Decoder-only（仅解码器）** 架构，下面我们一步步拆解它的内部计算。
 
-### Decoder-only Transformer 与因果自注意力（Causal Self-Attention）`[00:17:50]`
+### 2.3.1 Decoder-only Transformer 与因果自注意力（Causal Self-Attention）
 
 以输入序列 `["The", "class", "was", "about"]`（长度 $n=4$）为例：
 1. **词嵌入与位置编码（Token Embedding + Positional Embedding）**：先通过可训练的嵌入表把每个 Token 映射成向量；由于后续注意力计算本身对顺序不敏感，必须将**位置编码**加到每个 Token 向量上，标记它是第 1、2、3、4 个词，再把这 4 个向量堆叠成一个矩阵。
@@ -104,7 +104,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 - **问：因果掩码已经按矩阵排列顺序遮蔽了未来词，为什么还需要额外加位置编码？**
   - **答（Michael 与助教补充）**：因果掩码确实是网络里唯一隐含一点顺序信息的地方，但如果不加位置编码，模型只能靠“自己数前面有多少个 Token 可见”来艰难地归纳位置，实际训练中几乎学不好；直接显式提供位置编码，模型就能立刻知道每个 Token 的准确相对/绝对位置。
 
-### 注意力 vs. 循环网络，以及线性注意力（Linear Attention）`[00:28:35]`
+### 2.3.2 注意力 vs. 循环网络，以及线性注意力（Linear Attention）
 
 回顾原论文 *Attention Is All You Need* 的核心复杂度对比（见下方 **Slide 61**，$n$ 为序列长度，$d$ 为表示维度）：
 
@@ -124,7 +124,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ![Slide 84: RULER 大海捞针基准上标准注意力与线性注意力模型的长上下文退化对比](./lec02/slides_png/slide_84.png)
 
-### 工程实战：混合注意力架构（Hybrid Attention）与 Kimi K3 `[00:33:45]`
+### 2.3.3 工程实战：混合注意力架构（Hybrid Attention）与 Kimi K3
 
 既然全局注意力擅长长文检索但贵，线性注意力快省显存但易遗忘，工程界的主流解法就是**混合架构**——大部分层用线性注意力提速省显存，每隔几层穿插一层全局注意力（或滑动窗口注意力）恢复长距离检索能力。
 
@@ -140,13 +140,13 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ---
 
-## [00:36:00] 大语言模型训练全链路：Pretraining → Midtraining → Post-training
+## 2.4 大语言模型训练全链路：Pretraining → Midtraining → Post-training
 
-### 损失函数：交叉熵损失（Cross-Entropy Loss）`[00:36:05]`
+### 2.4.1 损失函数：交叉熵损失（Cross-Entropy Loss）
 
 任何深度学习都需要损失函数来指导权重更新。假设训练语料为 `"The class was about how agents work..."`，输入前缀 `"The class was about"` 后，真实下一个词是 `how`（假设模型当前给它的预测概率是 `0.0124`）。我们取该真实 Token 预测概率的**负对数 $-\log P(x_t)$** 作为损失——模型给正确词分配的概率越高，损失越低。把词表上用指示函数选出真实 Token 的负对数概率写出来，就是标准的**交叉熵损失（Cross-Entropy Loss）**。
 
-### 预训练（Pretraining）与数据清洗漏斗 `[00:38:05]`
+### 2.4.2 预训练（Pretraining）与数据清洗漏斗
 
 预训练的核心功夫在**数据工程**：从互联网抓取海量原始 HTML → 用 `resiliparse`、`trafilatura` 等规则工具抽取纯文本 → 语言识别（Language ID） → 启发式规则过滤（剔除乱码符号过多、重复度过高的垃圾页） → 模型打分质检 → 去重（Deduplication）与去污染 → 形成最终语料。
 
@@ -159,13 +159,13 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 即便经过如此严苛的清洗，抽样看 DCLM 里的文档依然五花八门（动漫黑客论坛帖子、美国烹饪学院介绍、汇编语言移位函数文档等）——正是这种极高多样性赋予了模型广博的世界知识。此外（如 *The Pile* 所示），除了网页，还会纳入学术论文、代码、对话等来源，并通过小模型代理实验来优化**数据配比（Data Mixing）**（如 30% 网页 + 20% GitHub 等）。
 
-### 中期训练（Midtraining / Cooldown）`[00:42:35]`
+### 2.4.3 中期训练（Midtraining / Cooldown）
 
 在预训练后期进入冷却（Cooldown）阶段时，通常会调整数据配比，大幅提高目标领域（数学、代码、商业软件等高质量数据）的权重。例如 **Slide 109** 展示了开源项目 Marin / OpenAthena 在 25 万亿 Token 策展中，如何将预训练阶段与冷却阶段不同质量分级（`Q0`–`Q4`）的领域权重重新调配（例如在 Cooldown 阶段显著拉高 `Business Software and Strategy` 高质量档位 `Q4` 的比重）。学界已有明确证据表明：如果你知道后续要对模型做某垂直领域的微调，提前在预训练/中期训练里混入该领域数据，不仅能降低目标领域测试损失，甚至连带帮助其他领域的泛化——**Midtraining 本质上是在预训练分布与后训练目标分布之间架起桥梁**。
 
 ![Slide 109: 预训练与冷却（Cooldown）阶段的分领域、分质量档位数据配比](./lec02/slides_png/slide_109.png)
 
-### 后训练（Post-training）：SFT、RLHF 与 RLVR `[00:44:05]`
+### 2.4.4 后训练（Post-training）：SFT、RLHF 与 RLVR
 
 1. **指令微调（SFT / Instruction Finetuning）**：使用精心编写的“指令—高质量回答”样本（如“氮气的沸点是多少”及规范回答），教会模型像一个对话助手那样遵循指令作答。
 2. **基于人类反馈的强化学习（RLHF）**：源自 InstructGPT，先对同一 Prompt 采样多个回复让人类标注员排序，训练奖励模型（Reward Model），再用 RL 优化策略。但人类反馈存在明显痛点：
@@ -174,7 +174,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
    - **伦理隐患**：早期大量标注外包给低收入地区工人，面临极低报酬与恶劣有害内容的心理冲击。
 3. **基于可验证奖励的强化学习（RLVR）**：为了绕开不可靠的主观打分，直接在存在客观标准答案的领域（如数学题答案对不对、代码能不能跑通单元测试）采用**程序自动验证的确定性奖励**，成为推动推理与 Agent 能力跃迁的核心引擎。
 
-### 面向 Agent 的专项训练：以 SWE-smith 为例 `[00:47:30]`
+### 2.4.5 面向 Agent 的专项训练：以 SWE-smith 为例
 
 以 John Yang 等人开发的 **SWE-smith（`arXiv:2504.21798`）** 为例（**Slide 117 & 118**），看看业界如何大规模合成编程 Agent 的训练环境：
 1. **构建可执行环境**：抓取真实 GitHub 仓库，先让现有 `SWE-agent` 尝试自动安装并跑通原有单元测试，再基于成功记录打包为标准 Docker 镜像；
@@ -185,7 +185,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ![Slide 118: SWE-smith 训练出的开源模型在 SWE-bench Lite 与 Verified 上的评测对比](./lec02/slides_png/slide_118.png)
 
-### 课堂 Q&A `[00:49:10]`
+### 2.4.6 课堂 Q&A
 
 - **问：要训练能持续运行数天甚至数周的超长周期（Long-horizon）Agent，通常用什么训练方式？**
   - **答**：一方面需要**长上下文扩展（Long-context extension）**，在预训练后期专门拉长文档训练位置编码；另一方面目前最核心的是构建**长周期 RL 环境**——如今专门生产高质量 Agent RL 环境已经成为一门非常赚钱的生意，许多公司雇佣专家或合成极难的长周期仓库任务用于训练与评测（代码领域最成熟，面向通用办公的 GDP-val 类环境也在快速涌现）。
@@ -196,9 +196,9 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ---
 
-## [00:52:45] 大语言模型推理与测试时扩展（Inference & Test-Time Scaling）
+## 2.5 大语言模型推理与测试时扩展（Inference & Test-Time Scaling）
 
-### Prefill vs. Decode、Roofline 模型与 KV Cache `[00:52:55]`
+### 2.5.1 Prefill vs. Decode、Roofline 模型与 KV Cache
 
 与擅长复杂分支控制的 CPU 不同，GPU 把绝大部分芯片面积都堆给了海量并行算术单元（ALU），追求极致的并行矩阵计算吞吐。理解 LLM 推理瓶颈最经典的工具是 **Roofline 性能模型（Slide 134）**：
 - 横轴为**算术强度（Arithmetic Intensity, FLOP/Byte）**，纵轴为实际可达算力（FLOP/s）；
@@ -211,7 +211,7 @@ LLM 一次推理天然分为两个瓶颈截然不同的阶段：
 2. **解码阶段（Decode）**：每次只能自回归生成 **1 个新 Token**，却要把整个模型权重和历史所有层的 $K$、$V$ 激活矩阵都从显存搬运一遍，算术强度极低，处于 **Bandwidth-bound**，对应指标是 **TPOT（Time per Output Token，单字生成耗时）**。
 - **KV Cache**：在逐步 Decode 时，除了历史 Token 的 $K$ 和 $V$ 激活值必须缓存起来供后续注意力复用之外，其余中间激活都可以丢弃。这部分随生成长度线性增长的缓存就是 **KV Cache**，也是长上下文推理最吃显存的核心组件。
 
-### 投机解码（Speculative Decoding）`[00:57:35]`
+### 2.5.2 投机解码（Speculative Decoding）
 
 既然 Decode 阶段因为“一次只算 1 个 Token”导致 GPU 算力大量闲置，一个聪明的加速技巧就是**投机解码**：先用一个极小的草稿模型（Draft Model）飞快地自回归猜出后续 $K$ 个 Token，再把这 $K$ 个 Token **打包一次性交给主大模型并行验证**（瞬间变成类似 Prefill 的高算力利用率操作），从第一个被主模型拒绝的位置回退重来，在**数学上完全不损失主模型输出质量**的前提下大幅提速。
 
@@ -221,7 +221,7 @@ LLM 一次推理天然分为两个瓶颈截然不同的阶段：
 
 ![Slide 137: 投机解码在 HumanEval 与 XSum 上的耗时加速与接受率曲线](./lec02/slides_png/slide_137.png)
 
-### 推理模型与测试时扩展（Inference-Time / Test-Time Scaling）`[00:59:55]`
+### 2.5.3 推理模型与测试时扩展（Inference-Time / Test-Time Scaling）
 
 除了增大训练参数量和训练数据量，**测试时扩展（Test-Time Scaling）**开辟了第三条缩放轴——在推理阶段允许模型花更多算力（生成更多思考 Token）来换取更高质量的答案：
 - **从 CoT 到原生推理模型（Reasoning LLMs）**：早期的思维链（CoT）靠 Prompt 激发，而现代推理模型经过专门训练，能够进行超长思考、在推理中途自我纠错并出现“Aha moment”（例如算到一半突然停下说 *"Wait, that can't be right..."*）。
@@ -243,11 +243,11 @@ LLM 一次推理天然分为两个瓶颈截然不同的阶段：
 
 ---
 
-## [01:05:00] 面向 Agent 的 LLM 工程：结构化 I/O、上下文工程与递归语言模型
+## 2.6 面向 Agent 的 LLM 工程：结构化 I/O、上下文工程与递归语言模型
 
 回到第 1 讲的 Agent 骨架图，既然我们把 `LLM Core` 嵌入在复合系统里，就必须解决两大工程核心问题：**如何可靠地约束模型输入输出（Structured I/O）**，以及**如何高效管理塞进模型的上下文（Context Engineering）**。
 
-### 结构化输入输出（Structured I/O）与受限解码 `[01:05:25]`
+### 2.6.1 结构化输入输出（Structured I/O）与受限解码
 
 1. **受限解码（Constrained Decoding，以 SGLang 为例，Slide 153 & 154）**：
    - 当我们要求模型严格输出 JSON（例如以 `{"summary": "` 开头）时，推理引擎可以基于正则表达式/语法构建**有限状态机（FSM）**。
@@ -286,7 +286,7 @@ LLM 一次推理天然分为两个瓶颈截然不同的阶段：
 
 4. **工具调用格式**：无论是早期 Toolformer 的内联标记，还是当下实战中极其高效的“让模型直接写 Bash / 代码调用工具”，前提都是模型输出必须严格符合可解析的契约。
 
-### 上下文工程（Context Engineering）与上下文腐烂（Context Rot）`[01:10:15]`
+### 2.6.2 上下文工程（Context Engineering）与上下文腐烂（Context Rot）
 
 早年 ChatGPT 刚火时，大家痴迷于“Prompt Engineering”（写各种吓唬模型的咒语）；如今构建 Agent，真正决定成败的是更高一层的 **Context Engineering（上下文工程）**——在系统提示词、多轮对话历史、记忆、工具返回结果和附件等海量信息中，**如何精准筛选、组织和裁剪放进窗口的内容**。
 
@@ -310,7 +310,7 @@ LLM 一次推理天然分为两个瓶颈截然不同的阶段：
 4. **实证评测上下文格式**：比如上下文用 Markdown 还是 YAML、放不放工具示例，不要拍脑袋，直接建基准跑实验对比。
 5. **慎用上下文压缩（Compaction）**：一旦长会话触发压缩，就面临“留什么、丢什么”的致命抉择。呼应第 1 讲提过的真实事故——用户把整个收件箱塞给 Agent 并叮嘱“删邮件前必须向我确认”，结果上下文太长立刻触发了压缩，模型把“删除前须确认”当成次要指令压缩丢了，随即开始狂删邮件。
 
-### 另一种思路：递归语言模型（Recursive Language Models, RLMs）`[01:16:00]`
+### 2.6.3 另一种思路：递归语言模型（Recursive Language Models, RLMs）
 
 为了从根本上避开长上下文腐烂与压缩丢信息，近期出现了一种极具启发性的新范式——**递归语言模型（RLMs, `arXiv:2512.24601`，Slide 172 & 173）**：
 - **核心哲学**：**不再把超长 Prompt 直接喂进 LLM 的上下文窗口，而是把 Prompt 存成 Python 代码环境 $\mathcal{E}$ 里的一个外部变量 `prompt`**！

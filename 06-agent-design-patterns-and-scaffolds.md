@@ -8,7 +8,7 @@
 
 ---
 
-## [00:00:05] 引言：从软件工程设计模式到 Agent 设计模式
+## 6.1 引言：从软件工程设计模式到 Agent 设计模式
 
 “设计模式（Design Patterns）”并非 Agent 领域的新发明。传统软件工程的经典教材（如 GoF《设计模式》）总结了 23 种可复用模式（如单例模式 Singleton），帮助工程师写出可扩展、易理解的代码。构建 Agent 系统同样需要面对大量架构决策。
 
@@ -21,7 +21,7 @@
 
 ---
 
-## [00:03:29] 回顾：工作流（Workflows）vs. Agent
+## 6.2 回顾：工作流（Workflows）vs. Agent
 
 ![Slide 10: 可预测性（Predictability）与自主性（Agency）的权衡曲线](./lec06/slides_png/slide_10.png)
 
@@ -37,7 +37,7 @@
 
 ---
 
-## [00:06:45] 工作流五大设计模式与实战组合
+## 6.3 工作流五大设计模式与实战组合
 
 Anthropic 在《Building Effective Agents》一文中总结了五种最基础的工作流模式：
 
@@ -49,7 +49,7 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 4. **编排者-执行者（Orchestrator-Workers）**：与静态并行不同，这里由一个中心 LLM **动态决定需要拆出多少个子任务**，再分别派发给多个 Worker LLM 执行。适合事先无法预知子任务数量与形态的开放性拆解（如“从零写一个 Photoshop”，动态拆出 UI、取色器等模块）。
 5. **评估者-优化者（Evaluator-Optimizer）**：一个 LLM 生成初稿，另一个 LLM（或外部验证器）审查打分并给出修改意见，反馈回生成器循环迭代直至达标。生效需满足两个前提：① **反馈必须能清晰表述（articulable）**；② **LLM 自身确实具备给出有效反馈的能力**（若涉及 LLM 摸不准的主观人类偏好，则应引入人类在环）。
 
-### 组合案例一：STORM（多视角维基百科长文生成）
+### 6.3.1 组合案例一：STORM（多视角维基百科长文生成）
 
 真实系统往往是上述基本模式的复合体。以 Stanford 提出的 **STORM** 为例，其目标是输入一个主题（如“2024 年花莲地震”），自动调研互联网并撰写一篇带完整引用的维基百科级长文。它的大纲生成流程巧妙融合了四种工作流模式：
 - **Orchestrator-Workers**：先调研相关资料，由 LLM 动态生成若干不同领域的专家视角（如地震学家、地质学家、政客、当地居民），数量不写死；
@@ -61,7 +61,7 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 
 如图 25 数据所示，多视角调研与大纲阶段（去掉大纲后 ROUGE-1 从 **45.82** 骤降至 **26.77**）大幅提升了文章的实体召回（14.10）、视角多样性与覆盖广度（4.88/5），甚至全面超越了给定人类参考源的 oRAG。
 
-### 组合案例二：Archon（推理时工作流架构自动搜索）
+### 6.3.2 组合案例二：Archon（推理时工作流架构自动搜索）
 
 既然工作流可以由基础组件拼装，能不能**自动化搜索出最优工作流**？**Archon** 输入目标评测集、推理 Token 预算与一组现成 LLM，利用贝叶斯搜索在六类推理时模块（**Generator 生成、Fuser 融合、Critic 批判、Ranker 重排、Verifier 校验修正、Unit Test Generator/Evaluator 单元测试生成与评估**）上自动搜寻最优流水线。
 
@@ -73,17 +73,17 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 
 ---
 
-## [00:33:40] Agent 推理与行动设计模式
+## 6.4 Agent 推理与行动设计模式
 
 进入真正由 LLM 掌控控制流的 Agent 领域，核心问题是：**如何设计模型的推理、反思、行动形态与规划机制？**
 
-### 1. ReAct（2023）：行动之前先推理
+### 6.4.1 ReAct（2023）：行动之前先推理
 
 **ReAct（Reason + Act）**本质上是 Agent 版的思维链（Chain-of-Thought）——强制模型在每次调用工具前先输出 `Thought`，拿到 `Observation` 后再思考下一步。
 - 经典例子：“除了 Apple Remote，还有什么设备能控制它原本设计的软件？”直接答会错答 iPod，纯 CoT 会瞎猜，纯 Action 搜完 `Front Row` 容易迷失在同名词条里；而 ReAct 通过 `Thought → Search(Apple Remote) → 发现 Front Row → Thought 意识到需区分同名软件 → Search(Front Row software)` 精准得出答案“键盘功能键（keyboard function keys）”。
 - 一个常被遗忘的历史细节：原始论文发现，仅靠提示词（ICL）做 ReAct，在 540B 超大模型上有时反而不如直接依赖参数知识；但**一旦在 ReAct 轨迹上做微调（fine-tuning）**，效果便大幅跃升。今天所有前沿模型在后训练（post-training）阶段都深度融入了 Agentic 推理-行动训练，因此“先思考再行动”已成为现代 Agent 的底层标配。
 
-### 2. Reflexion（2023）、自我纠错的局限与 CRITIC（2024）
+### 6.4.2 Reflexion（2023）、自我纠错的局限与 CRITIC（2024）
 
 ![Slide 38: Reflexion 通过自反思将评估反馈转化为长期语言记忆的算法架构](./lec06/slides_png/slide_38.png)
 
@@ -96,7 +96,7 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 - 后续的 **CRITIC (2024)** 进一步证实：给验证器（Verifier）配上外部搜索、代码执行等工具（使其变成 Agentic Verifier），效果远超无工具的纯自反思。
 - **当代视角**：今天的推理模型（Reasoning Models）已在内部思维链中深度内化了自我纠错能力，很多时候无需再外挂一层独立的自反思循环——最佳做法依然是用你的评估集做消融验证。
 
-### 3. CodeAct（2024）：用可执行代码作为统一行动格式
+### 6.4.3 CodeAct（2024）：用可执行代码作为统一行动格式
 
 传统 ReAct 用纯文本或 JSON 一次只调一个工具。例如“比较美国、日本、德国、印度买某款手机的最终含税含运费到手价，找出最划算的国家”，用 JSON 工具调用需要逐个国家来回交互十几个轮次（查汇率 → 查售价 → 算税 → 查运费 → 换下一个国家）。
 
@@ -106,7 +106,7 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 
 跨 8 个主流模型的评测结果显示：**Code as Action（青绿色）在所有模型上都取得了最高的任务成功率，且几乎在所有模型上都显著减少了平均交互轮次**（例如 `gpt-4-1106-preview` 成功率超 70%，交互轮次从近 8 轮降至约 5.5 轮）。
 
-### 4. 先规划后执行（Plan-then-Execute）：ReWOO 与 LLMCompiler
+### 6.4.4 先规划后执行（Plan-then-Execute）：ReWOO 与 LLMCompiler
 
 另一类优化思路是**通过前置规划，把串行慢速的 Agent 循环重新编译回高效的工作流**：
 - **ReWOO（Reasoning WithOut Observation, 2023）**：不等工具返回结果，先一次性生成完整的计划图并用变量占位符（如 `#E1`, `#E2`）串联上下游依赖，随后交由无 LLM 参与的 Worker 按依赖注入真实结果执行，最后统一汇总作答。
@@ -119,15 +119,15 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 
 ---
 
-## [00:55:45] Agent 上下文工程（Context Engineering）五大模式
+## 6.5 Agent 上下文工程（Context Engineering）五大模式
 
 从 2022–2023 年的“提示词工程（Prompt Engineering）”演进到今天，构建强 Agent 的核心壁垒已经变成了**上下文工程（Context Engineering）**——面对海量文档、工具定义、领域知识与长对话历史，如何裁剪、组织并动态拼装送入有限上下文窗口的信息？结合前两讲的 *Needle in a Haystack* 教训，即使最前沿的大模型，上下文一长一杂也会严重退化。
 
-### 上下文工程的两条黄金法则
+### 6.5.1 上下文工程的两条黄金法则
 1. **保持聚焦（Focus the Context）**：窗口里只放当前这一步真正需要的信息，剔除无关的历史噪音；
 2. **维持连续性（Preserve Continuity）**：裁剪上下文时绝不能丢掉核心需求、目标、约束条件与当前进度；同时在系统工程层面要尽可能**保护 KV Cache 命中率**（频繁改写前文历史会让 KV Cache 失效，大幅拖慢推理速度并推高成本）。
 
-### 五大上下文管理设计模式
+### 6.5.2 五大上下文管理设计模式
 
 1. **持久化事件流（Persistent Event Log，代表：OpenHands）**：将用户输入、Agent 动作、工具观测全部作为不可变（append-only）的带标签事件对象写入磁盘事件流；**每次调用 LLM 前，再通过转换管线动态将事件流渲染为模型输入**。好处是：无论你怎么裁剪、压缩发给模型的视图，完整的真实执行历史永远原封不动保存，且极易挂载外部监控与 Hook 钩子。
 2. **记忆卸载（Memory Offloading，代表：MemGPT）**：把长期事实（如用户生日、人际关系）主动写入外部文件或记忆库，需要时再通过检索工具召回，从而释放宝贵的上下文窗口。（详见第 7 讲。）
@@ -143,7 +143,7 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
    - **子 Agent（Subagents）**：遇到需要大面积检索、阅读海量文档的子任务，派发独立上下文窗口的子 Agent 去“消化噪音”，只把精炼结论汇报给主 Agent；
    - **渐进式披露（Progressive Disclosure / Skill Files）**：不要把几十个领域的详尽操作手册全塞进系统提示词。只在常驻系统提示词（压缩时保留）里列出**技能名称目录**，等 Agent 真正需要处理 PDF 或某类专有任务时，再按需加载对应的 `SKILL.md` 文件进入工作记忆。*(课堂答疑明确区分：**Tools** 是对外部环境执行动作的接口；**Skills** 是按需加载进模型上下文的操作知识与指令规范，加载后仍由 Agent 调用 Tools 去执行。)*
 
-### 上下文管理全景分类（LangChain Taxonomy）
+### 6.5.3 上下文管理全景分类（LangChain Taxonomy）
 
 ![Slide 74: 上下文管理四大象限——Write、Select、Compress、Isolate Context](./lec06/slides_png/slide_74.png)
 
@@ -151,7 +151,7 @@ Anthropic 在《Building Effective Agents》一文中总结了五种最基础的
 
 ---
 
-## [01:12:05] 案例剖析：极简生产级脚手架 Pi
+## 6.6 案例剖析：极简生产级脚手架 Pi
 
 最后用开源极简 Agent Harness **Pi** 来串联整节课的设计模式。Pi 的核心哲学极具反叛精神：
 > **“Pi 是一个极简 Agent 脚手架。让 Pi 适配你的工作流，而不是让你的工作流去迁就 Pi。”**

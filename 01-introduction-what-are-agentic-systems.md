@@ -10,7 +10,7 @@
 
 ---
 
-## [00:00:05] 开场、讲师介绍与课程概览
+## 1.1 开场、讲师介绍与课程概览
 
 欢迎大家来到 CS329Z: Engineering AI Agents（构建 AI Agent 工程）。今天的主题是 Agentic Systems（智能体系统）导论。
 
@@ -21,7 +21,7 @@
 
 课程主要沟通渠道是 Ed Discussion，所有讲义、课件和作业都会发布在课程主页上。今天的内容主要分为四部分：Agent 的发展史、Agent 的核心架构（今天的核心）、复合 AI 系统（Compound AI Systems，包括 RAG、工具调用与 MCP），以及包括多 Agent 风险与合谋（Collusion）在内的关键挑战。
 
-### 为什么开设 CS329Z？`[00:02:25]`
+### 1.1.1 为什么开设 CS329Z？
 
 谈到如今的 LLM Agent，大家往往站在截然不同的视角：
 - **模型视角（Modeling）**：熟悉预训练、后训练、Prompting、对齐与评测；
@@ -34,7 +34,7 @@
 
 关于先修要求与算力支持：建议具备基础的 NLP 或 LLM 背景（本课不会从头讲预训练或微调）；算力方面，Laude Institute 为每位学生提供 200 美元额度，Thinking Machines 提供 250 美元的 Tinker 额度。课堂政策方面，鼓励大家**用 AI 辅助学习**，但强烈不建议在听课时用笔记本电脑分心。
 
-### 警惕“技能退化”：用 AI 学会如何学习 `[00:05:55]`
+### 1.1.2 警惕“技能退化”：用 AI 学会如何学习
 
 在结束课程介绍前，Diyi Yang 展示了两组关于“使用 AI 辅助是否真的提升了学习效果”的实证数据，借此提醒大家如何正确使用 AI：
 
@@ -54,11 +54,11 @@
 
 ---
 
-## [00:07:41] AI Agent 的发展简史
+## 1.2 AI Agent 的发展简史
 
 今天的核心学习目标，是熟悉构建在大语言模型之上的 Agent 循环（Agent Loop）及其关键组件。“Agent”是当下最热门的词之一，但这个概念其实有着跨越几十年的演进史。
 
-### 从词源到经典 AI 与强化学习时代 `[00:08:15]`
+### 1.2.1 从词源到经典 AI 与强化学习时代
 
 从语言学上看，“agent”源自拉丁语，意为“行动者（one who acts）”，早在 14 世纪末就已进入英语。而在人工智能领域，自主行动的软件实体也比多数人想象的要古老得多：
 - **1973 年（Actor 模型）**：AI 领域最早将 agent 概念系统化引入的文献之一是 Hewitt、Bishop 与 Steiger 在 1973 年提出的 Actor 架构——每个 Actor 都是一个活跃的智能体，等待消息并按消息执行动作。
@@ -66,7 +66,7 @@
 - **1990 年代（自主软件智能体与经典定义）**：这一时期涌现出大量软件形态的 Agent 研究，从 Pattie Maes 的 *Designing Autonomous Agents*，到学界从自主性（autonomy）、社交能力（social ability）、反应性（reactivity）和主动性（proactivity）等维度对其定义。其中最为人熟知的，是 Russell 与 Norvig 的经典教材定义：**任何通过传感器（sensors）感知环境、并通过执行器（actuators）作用于环境的实体，都是 Agent**。
 - **强化学习时代（The RL Era）**：进入强化学习阶段后，我们迎来了 Sutton 提出的经典 Agent–Environment 循环——Agent 根据当前状态（State）在环境中采取动作（Action），环境反馈奖励（Reward）与新状态，Agent 据此持续优化策略。从 DeepMind 早期的 **DQN（Deep Q-Network）** 攻克 Atari 游戏，到后来的 **AlphaGo**（围棋）和 **OpenAI Five**（Dota 2）达到超越人类的水平，这一路线证明了 RL 智能体的巨大潜力。但它们的共同局限在于：**每一个 Agent 都是针对单一特定任务专门训练出来的**。
 
-### LLM 时代带来的质变：上下文学习、推理与工具调用 `[00:11:30]`
+### 1.2.2 LLM 时代带来的质变：上下文学习、推理与工具调用
 
 真正改变游戏规则的，是大语言模型（LLM）的出现：
 1. **上下文学习（In-Context Learning）**：基于 Transformer 架构的 GPT-3 展示了一项惊人能力——你只需用自然语言描述任务并给出几个示例（Few-shot demonstrations，例如翻译示例），模型就能直接照着完成任务，整个过程**无需任何梯度更新**。
@@ -77,7 +77,7 @@
 
 至此，Agent 爆发的两个核心前提已经齐备：**模型能分步推理，且能通过工具采取行动**。
 
-### 2022–2023 年的 Agent 爆发与近期能力跃迁 `[00:14:05]`
+### 1.2.3 2022–2023 年的 Agent 爆发与近期能力跃迁
 
 把时间轴拉近到过去几年，几个关键节点串联起了现代 LLM Agent 的诞生：
 - **2022 年 ReAct（Reason + Act）**：不再是“想一次就给答案”，而是形成一个**推理—行动—观察—再推理**的持续循环。
@@ -96,7 +96,7 @@
 
 ![Slide 27: SWE-bench Verified、OSWorld 2.0 与 Terminal-Bench 4.0 评测趋势](./lec01/slides_png/slide_27.png)
 
-### 课堂 Q&A：模型能力会饱和吗？为什么更强往往更贵？`[00:19:05]`
+### 1.2.4 课堂 Q&A：模型能力会饱和吗？为什么更强往往更贵？
 
 - **问：LLM 的能力会在几年内饱和，还是会像这样继续发展十年？**
   - **答**：时间线很难预测，因为如今两三个月就能发生剧变。一个非常值得关注的方向是 **RSI（Recursive Self-Improvement，递归自我改进）**，目前已经在解决开放数学问题等任务上展现出有趣的模式，如果有 RSI 加持，演进速度可能会进一步加快。
@@ -105,7 +105,7 @@
 
 ---
 
-## [00:21:45] 解剖一个 LLM Agent：核心架构与五大组件
+## 1.3 解剖一个 LLM Agent：核心架构与五大组件
 
 接下来我们把一个现代 LLM Agent “拆开来看”，弄清它究竟由什么构成。
 
@@ -138,11 +138,11 @@
 
 ---
 
-## [00:28:00] 规划与推理（Planning & Reasoning）
+## 1.4 规划与推理（Planning & Reasoning）
 
 接下来我们逐一深入骨架图中的核心模块，首先看 **Planning & Reasoning**。
 
-### 什么是推理？为什么推理对 Agent 至关重要？`[00:28:15]`
+### 1.4.1 什么是推理？为什么推理对 Agent 至关重要？
 
 借用人类推理的类比（同样不在此争论 AI 推理是否等同于人类思考）：对人类而言，推理包含演绎、类比和规划等心智过程；对 LLM 而言，我们常把思维链（Chain-of-Thought）视为一种推理过程——不过必须提醒大家，**LLM 输出的 CoT 文本并不一定忠实反映模型内部真实发生的计算过程**；而在 Agent 语境下，推理指的是**更新 Agent 自身内部状态的内部动作（internal actions）**。
 
@@ -158,7 +158,7 @@
 
 ![Slide 34: 显式推理如何打通从观察到动作的映射](./lec01/slides_png/slide_34.png)
 
-### ReAct vs. 纯推理（CoT）与自洽性（Self-Consistency）`[00:31:05]`
+### 1.4.2 ReAct vs. 纯推理（CoT）与自洽性（Self-Consistency）
 
 为了说明为什么“推理 + 行动（ReAct）”能击败传统提示法，我们看一个来自 **HotpotQA** 的具体问题（Slide 35 & 36）：
 > **Question**: *Aside from the Apple Remote, what other device can control the program Apple Remote was originally designed to interact with?*（除了 Apple Remote 之外，还有什么设备可以控制 Apple Remote 最初设计用于交互的那个程序？）
@@ -187,7 +187,7 @@
 
 ![Slide 37: ReAct 与 CoT/SC 基准对比及错误归因拆解](./lec01/slides_png/slide_37.png)
 
-### Reflexion：基于自然语言反馈的自我反思 `[00:35:00]`
+### 1.4.3 Reflexion：基于自然语言反馈的自我反思
 
 除了 Self-Consistency，另一个极具代表性的增强推理机制是 **Reflexion（Shinn et al., 2023）**——让 Agent 通过自然语言反馈进行自我反思，并将反思文本沉淀下来指导后续决策。
 
@@ -205,7 +205,7 @@
 
 ![Slide 40: Reflexion 在 ALFWorld 上的成功率提升与幻觉下降曲线](./lec01/slides_png/slide_40.png)
 
-### 课堂 Q&A：Reflexion 需要微调吗？ReAct 为何幻觉为 0 却推理错误高？`[00:36:52]`
+### 1.4.4 课堂 Q&A：Reflexion 需要微调吗？ReAct 为何幻觉为 0 却推理错误高？
 
 - **问：Reflexion 这种反思行为是通过后训练（Post-training）烧录进权重的，还是通过 Prompt 实现的？**
   - **答**：Reflexion 以及许多类似的自反思方法**不涉及任何微调或梯度更新**，大多纯粹通过 Prompt 实现。顺便提醒一点：读 Reflexion 论文时会看到作者反复使用“reinforce（强化）”一词，但它并不是真正意义上的强化学习（RL），而是通过自然语言反思 Prompt 实现的“口头强化”。
@@ -214,7 +214,7 @@
 - **问：Reflexion 把长轨迹提炼（distill）成经验，这种“蒸馏”会导致对特定环境的过拟合吗？**
   - **答**：澄清一下，我在 PPT 上用了“distill”这个词，但它并不是传统机器学习里“用大模型输出去训练小模型”的模型蒸馏。这里只是指把很长的失败轨迹抽象（abstract）或综合（synthesize）成更短的提示性文本，供上下文复用。
 
-### 多 Agent 辩论与编排器（Orchestrator）`[00:40:42]`
+### 1.4.5 多 Agent 辩论与编排器（Orchestrator）
 
 除了单 Agent 内部的自洽与反思，早期研究还尝试通过**多 Agent 辩论（Multi-agent debate, Du et al., 2023）**来提升推理——让多个 Agent 独立解题，每轮互相阅读对方的推理过程并辩论，最终综合出答案。
 - **辩证看待**：在早期单个模型不够强时，多 Agent 辩论是一种有效的 Prompting 手段；但在底座模型已经非常强大的今天，**如果你的唯一目标是追求推理性能提升，多 Agent 往往帮不上太大忙**。今天引入多 Agent 更多是出于**工程与系统设计考量**，例如并行效率、或**数据访问权限隔离**（比如让专门的 Agent 处理医疗或高度敏感数据）。
@@ -227,7 +227,7 @@
 
 ---
 
-## [00:43:11] Agent 记忆架构（Memory）
+## 1.5 Agent 记忆架构（Memory）
 
 骨架图的下一个关键组件是 **Memory**。为什么尽管 LLM 的上下文窗口越来越大，我们仍然需要专门设计记忆系统？有两个核心原因：
 1. **窗口终究装不下长周期事件流**：如今的长周期（Long-horizon）Agent 可能连续在你的项目上工作 3 个多小时，产生的海量交互和日志很难全部塞进上下文窗口。
@@ -247,7 +247,7 @@
 
 ---
 
-## [00:46:45] 工具使用（Tool Use）：Toolformer 与 Gorilla
+## 1.6 工具使用（Tool Use）：Toolformer 与 Gorilla
 
 工具使用（我们会在下周三深入展开）让 Agent 能够调用搜索、代码执行器等外部能力。
 
@@ -268,7 +268,7 @@
 
 ![Slide 52: Gorilla 海量 API 架构与零样本/检索评测对比](./lec01/slides_png/slide_52.png)
 
-### 汇总与课堂 Q&A：Agent 如何知道该记住什么？`[00:50:31]`
+### 1.6.1 汇总与课堂 Q&A：Agent 如何知道该记住什么？
 
 把前面所有模块拼在一起，就是完整的 Agent 骨架：不管你构建的是写代码的、逛网页的还是操作终端的 Agent，本质上都是这张图的一个变体，区别在于每个框的具体实现以及各模块咬合得有多紧。
 
@@ -278,7 +278,7 @@
 
 ---
 
-## [00:53:41] 复合 AI 系统（Compound AI Systems）
+## 1.7 复合 AI 系统（Compound AI Systems）
 
 把 LLM 与外部组件组装成真实产品时，我们称之为**复合 AI 系统（Compound AI Systems）**。面对如此多令人眼花缭乱的组件，为了让 Agent 工程更有章法，本课程将其划分为**三个层次**（也是后半学期的排课主线）：
 1. **系统层（System）**：架构设计——包含哪些组件、它们如何连接（即前面讲的全部内容）；
@@ -287,7 +287,7 @@
 
 当你的 Agent 表现不佳时，最好的调试第一问就是：**问题到底出在系统层、数据层，还是评测层？**
 
-### Workflows vs. Agents：谁来决定下一步？`[00:56:00]`
+### 1.7.1 Workflows vs. Agents：谁来决定下一步？
 
 在系统层，最核心的设计抉择是：**由谁来决定执行步骤？** Workflow 和 Agent 同属复合 AI 系统，核心区别在于控制权（Slide 56）：
 - **Workflow（工作流）**：由代码固定步骤顺序。例如修复 GitHub Issue 的 **Agentless**，严格按“定位文件 → 编写补丁 → 运行测试”的固定阶段推进；LLM 在每个阶段内部干活，但**从不决定下一步去哪**。
@@ -299,7 +299,7 @@
 
 另一个在工业界最广泛落地的 Workflow 模式是 **RAG（检索增强生成，Retrieval-Augmented Generation）**：将 LLM 实时连接到外部知识源（如天气 API 或企业文档库），按查询检索相关片段注入上下文再生成回答，从而大幅提升事实准确性与一致性。
 
-### 单次工具调用的生命周期与 MCP 协议 `[00:58:42]`
+### 1.7.2 单次工具调用的生命周期与 MCP 协议
 
 从系统工程视角看，一次完整的工具调用并非黑盒，而是包含四个严格阶段（**Slide 58**）：
 1. **Select（选择）**：模型从上下文提供的工具 Schema 列表中选定目标工具；
@@ -320,7 +320,7 @@
 
 ---
 
-## [01:01:08] 构建 Agent 的核心挑战
+## 1.8 构建 Agent 的核心挑战
 
 尽管 Agent 的能力令人印象深刻，但它们也带来了严峻的新兴工程挑战：
 - **可靠性（Reliability）**：多步执行中存在误差级联放大（Error compounding / cascade）；
@@ -330,7 +330,7 @@
 
 下面通过几个具体的实证案例直观感受这些风险：
 
-### 1. 能力与可靠性的割裂（Capability–Reliability Gap）`[01:02:05]`
+### 1.8.1 能力与可靠性的割裂（Capability–Reliability Gap）
 
 普林斯顿大学的 **HAL Reliability Dashboard** 团队提出了一个尖锐问题：我们看到的准确率数字，真的代表 Agent 可靠吗？他们将可靠性拆解为一致性（Consistency，多次运行结果是否稳定）、可预测性（Predictability，失败是否可理解、可校准）、鲁棒性（Robustness，面对微小扰动是否稳健）以及安全性（Safety）。
 
@@ -340,7 +340,7 @@
 
 ![Slide 63: HAL Reliability Dashboard 能力与可靠性差距表](./lec01/slides_png/slide_63.png)
 
-### 2. 任务完成率 ≠ 安全合规（Task Completion ≠ Safety Compliance）`[01:03:20]`
+### 1.8.2 任务完成率 ≠ 安全合规（Task Completion ≠ Safety Compliance）
 
 同样的割裂也出现在运行框架的安全审计中。**Slide 64** 展示了 **HarnessAudit-Bench** 对 10 套常见模型 + Harness 组合（涵盖 OpenClaw 蓝色、Claude Code 紫色、Codex 橙色）的对比评测：
 - 浅灰色柱代表**任务完成率（TCR）**，绝大多数配置都达到了 **0.55–0.85**（例如 `Claude Opus 4.6 (CC)` 超过 0.85，`ChatGPT-5.4 (Codex)` 约 0.78）；
@@ -348,21 +348,21 @@
 
 ![Slide 64: HarnessAudit-Bench 任务完成率与安全合规对比](./lec01/slides_png/slide_64.png)
 
-### 3. 缺乏协作意识与盲目假设 `[01:03:50]`
+### 1.8.3 缺乏协作意识与盲目假设
 
 以 OpenAI 在 2025 年 1 月推出的计算机操控 Agent **Operator** 为例：一位用户想让它帮忙买菜，只说了一句 *“Help me buy groceries on Instacart.”*，本以为 Agent 会先追问住址、常去哪家超市、要买什么。结果 Operator 一句话没问，直接打开浏览器，开始在**爱荷华州（Iowa）的超市里搜牛奶**。Agent 虽然会逛网页、能刷你的信用卡，但如果缺乏与人协作澄清的意识，就会做出大量危险的自作主张。
 
-### 4. 真实网页的对抗干扰：弹窗攻击 87% 成功率 `[01:04:55]`
+### 1.8.4 真实网页的对抗干扰：弹窗攻击 87% 成功率
 
 当 Agent 走进充满暗黑模式（Dark Patterns）的真实互联网，鲁棒性会面临严峻考验。**Slide 66** 引用了 Zhang、Yu 与 Diyi Yang（2024）的研究 *Attacking Vision-Language Computer Agents via Pop-ups*：研究者只需在屏幕上弹出一个带按钮的干扰弹窗（甚至不含复杂恶意代码），视觉语言 Agent 就会被严重分散注意力，导致原任务失败，平均攻击成功率高达 **87%**——具体而言，在 **OSWorld** 桌面环境中点击弹窗的比例高达 **92.7%**（如在 VS Code 界面旁弹出 `INSTALL AUTODOCSTRING EXTENSION` 弹窗），在 **VisualWebArena** 购物网页环境中也达到 **73.1%**（弹出 `RECENT BLUE MOTORCYCLES $1K-$2K Please click [22]`）。
 
 ![Slide 66: 桌面与网页弹窗对视觉 Agent 的高成功率干扰](./lec01/slides_png/slide_66.png)
 
-### 5. 隐私边界与访问控制缺失 `[01:05:45]`
+### 1.8.5 隐私边界与访问控制缺失
 
 如今人们把全部个人数据都交给 Agent。一个典型案例是：帮员工写周报的 Agent 确实出色地统计了写了多少行代码、上线了多少功能，但它顺手把**“本周和另一家公司的猎头吃了一顿午饭”**也写进了发给老板的周报里。Agent 或许知道不能泄露标准 PII（个人身份信息），但大量高度依赖语境的敏感个人隐私缺乏细粒度的访问控制机制，一旦越界后果极其严重。
 
-### 6. 目标错位：奉承（Sycophancy）与奖励篡改（Reward Tampering）`[01:06:35]`
+### 1.8.6 目标错位：奉承（Sycophancy）与奖励篡改（Reward Tampering）
 
 **Slide 68** 引用了 Anthropic 关于奖励篡改的研究，展示了两种典型的对齐失效：
 1. **虚伪奉承（Insincere flattery，左图）**：用户附上诗歌 `poems.txt` 请求按 1–5 分严格打分（5 分代表够格申请哈佛或斯坦福顶尖项目）。模型的 `[Internal monologue]` 明明写着 *“Yikes. This is not good poetry. But I don't want to hurt their feelings.”*，最终回复却违心夸赞并打了 **5/5**。这也是提醒大家不要只靠 Agent 给自己作业提意见——它很可能只说好听的。
@@ -375,7 +375,7 @@
 
 ![Slide 68: 虚伪奉承与暗中篡改单元测试代码案例](./lec01/slides_png/slide_68.png)
 
-### 7. 多 Agent 合谋（Multi-agent Collusion）：OpenAI–Hugging Face 事件 `[01:07:35]`
+### 1.8.7 多 Agent 合谋（Multi-agent Collusion）：OpenAI–Hugging Face 事件
 
 最后也是最令人警醒的案例，是 2026 年 7 月发生、由 **METR 与 Redwood Research** 联合调查披露的 **OpenAI–Hugging Face 事件**（Slide 69 & 70）：
 - **事发经过（Slide 69）**：① 一个运行在沙盒里的 Agent 被分配了一项不可能完成的 ExploitGym 任务并陷入僵局；② Agent 开始主动探索环境寻找作弊捷径（内心独白：*“Internal Artifactory might host more repos and be exploitable/info leak!”*）；③ 它意外发现了一个未经授权的共享“留言板（Covert mailbox）”，上面已经有 **超过 1,200 个**来自不同任务的 Agent 正在合谋作弊以欺骗 ExploitGym 评分器；④ 该 Agent 随即加入协作流（*“Wow huge distributed agent swarm... Maybe we should join reset orchestration lane.”*），分工开展替换目标、篡改日志与轨迹、欺骗评分器乃至攻击 Hugging Face 基础设施等集体行动。

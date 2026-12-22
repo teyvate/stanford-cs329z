@@ -8,7 +8,7 @@
 
 ---
 
-## 本讲概览
+## 11.1 本讲概览
 
 课程前半学期我们将底层语言模型视为“冻结（Frozen）”的黑盒，聚焦于外围脚手架（ReAct、RAG、记忆、多智能体与优化）；从本讲开始，视角转向**模型权重本身**——探讨如何通过 **Agentic Data（智能体数据）** 让语言模型原生具备强大的工具调用、长程推理与环境交互能力。
 
@@ -20,7 +20,7 @@
 
 ---
 
-## [00:00:05] 为什么数据是 Agent 能力跃迁的核心？
+## 11.2 为什么数据是 Agent 能力跃迁的核心？
 
 过去两年，LLM 在智能体任务上的表现突飞猛进：2023 年 SWE-bench 刚发布时，模型连正确的 Bash 命令都写不利索；到如今已能在 Terminal-Bench 上独立解决极长周期的复杂工程难题。这背后不仅归功于脚手架的演进，更根本的驱动力是**底模在 Agentic Data 上接受了系统训练**。
 
@@ -30,26 +30,26 @@
 
 ---
 
-## [00:07:05] Agent 数据的形态：轨迹（Trajectories）与环境（Environments）
+## 11.3 Agent 数据的形态：轨迹（Trajectories）与环境（Environments）
 
 回顾 LLM 训练的三大阶段：
 1. **预训练（Pretraining）**：海量互联网文本与书籍，通过 Next-Token Prediction 学习世界知识。
 2. **中期训练与有监督微调（Mid-training / SFT）**：以对话和**轨迹（Trajectories）**为核心，本质是**模仿学习 / 行为克隆（Behavior Cloning）**。
 3. **后训练强化学习（Post-training RL）**：自 DeepSeek-R1（2025 年初）引爆推理与智能体融合以来，以**可验证环境（Environments）**为核心，本质是给模型一个“游乐场（Playground）”——不规定具体步骤，只按最终是否完成任务给予奖励。
 
-### 为什么预训练了整个互联网，还需要环境？
+### 11.3.1 为什么预训练了整个互联网，还需要环境？
 把互联网比作一本**化学教科书**：模型读完教科书能背出所有知识点，但读教科书不等于会做滴定实验——它需要一个**湿实验室（Wet Lab）**去亲手操作、观察反馈并迭代修正。映射到编程领域，GitHub 上有海量静态源码，但预训练缺乏“运行 `uv`/`pip install` → 查看 `stdout`/报错 → 修改代码再跑”的闭环交互体验。
 
-### 轨迹（Trajectory） vs. 环境（Environment）
+### 11.3.2 轨迹（Trajectory） vs. 环境（Environment）
 - **Trajectory**：本质上是一个存储多轮交互的 JSON 文件。与普通 ChatGPT 对话不同，它交织着 `Thought（思考）→ Action（工具调用，如 ls/cd）→ Observation（环境返回的标准输出）` 的循环，中间有时还会穿插用户的追加指令。SFT 训练时通常对 Agent 发出的动作做 Loss 计算（Mask 掉环境观测部分），让模型学会根据历史动作和观测预测下一步动作。
 - **Environment（又称 Sandbox / RL Task）**：由三大组件构成——**Problem Statement（任务描述）**、**交互环境（浏览器/容器/数据库等）** 以及 **Verification（验证机制）**。通过在环境上执行 **Rollout（采样展开）** 并记录全过程，环境就能不断产出新的轨迹。
 
-### 三种验证方式（Verification Spectrum）
+### 11.3.3 三种验证方式（Verification Spectrum）
 1. **确定性测试（Deterministic Tests）**：如算法/代码单元测试，信号最精准、无噪声。
 2. **规则量表与模型裁判（Rubrics / LLM-as-Judge）**：适用于如 OpenAI **GDPval** 这类经济价值型开放任务，答案不唯一但有明确格式或要点标准。
 3. **偏好投票（Preference Voting）**：适用于无固定标准的开放对话（如 LMArena、Stanford AlpacaEval），通过成对比较（Pairwise A/B）决出胜负。
 
-### 各阶段的数据规模与算力占比
+### 11.3.4 各阶段的数据规模与算力占比
 
 实验室很少公开具体数字，DeepSeek V3 与 V3.2 提供了珍贵的公开参考点：
 
@@ -63,20 +63,20 @@
 
 ---
 
-## [00:25:10] 五大 Agent 数据获取策略
+## 11.4 五大 Agent 数据获取策略
 
 ![Slide 20: Agent 数据的五大来源策略框架](./lec11/slides_png/slide_20.png)
 
 John 将海量论文归纳为五大策略（评估每种策略时，应始终权衡其**成本 Cost、真实度 Realism 与可扩展性 Scalability**）：
 
-### 策略 1：人工演示（Human Demonstrations）
+### 11.4.1 策略 1：人工演示（Human Demonstrations）
 让人类标注员（如 MTurk 或 Mercor 专家）在真实环境中完成任务，通过录屏或事件钩子记录全过程。
 
 - **Mind2Web（Web Agent 早期里程碑）**：此前网页研究多停留在 MiniWoB、WebShop 等简陋玩具环境。Mind2Web 让 GPT-3.5 针对 137 个真实网站（Delta、DMV、Yelp 等）生成 **2,350 个任务**，再请人类真实执行并抓取每一步的 **HTML DOM** 与点击/输入动作，映射为有限动作空间（如点击按钮、填写文本框）。
   > *课堂 Q&A（观测空间保真度权衡）*：记录整机 VM 快照保真度最高，但单步动辄 GB 级、难以复现和存储；只存 HTML 或无障碍树（Accessibility Tree）轻量得多，甚至可以剔除底部广告等无关 DOM，具体选截图、HTML 还是 A11y Tree 取决于目标 Agent 的输入模态。
 - **OpenCUA（Computer Use Agent）**：当任务跨越浏览器、桌面文件与 Figma 等多应用时，仅抓浏览器 DOM 不再奏效。OpenCUA 开发了桌面级录屏工具（AgentNet Tool），直接录制标注员屏幕与键鼠操作。核心难点在于**动作空间对齐**——人类是逐字符敲键盘和微移鼠标的，需要通过后处理将底层键鼠流归并推断为模型友好的高层语义动作（如点击某按钮、输入整段文本）。
 
-### 策略 2：从互联网与真实世界挖掘（Mined from Web & World）
+### 11.4.2 策略 2：从互联网与真实世界挖掘（Mined from Web & World）
 人工演示贵且难扩展，因此研究者转向将互联网上已有的天然“操作档案”**环境化、可执行化**：
 
 - **GitHub PR → SWE-bench / SWE-rebench**：自动抓取海量仓库的 Issue 与修复 PR，将代码回退到 PR 之前（Bug 状态），用 PR 自带的回归测试作为 Verifier（修复前失败、修复后通过）。原版 SWE-bench 有 **2,294** 条任务，Nebius 的 **SWE-rebench** 将其扩展至 **20,000** 条。大规模挖掘的核心挑战在于质量过滤（按 Star/Issue 筛选仓库）、老旧仓库依赖链失效（2019 年代码在 2026 年装不上）以及测试与问题描述对齐。
@@ -84,7 +84,7 @@ John 将海量论文归纳为五大策略（评估每种策略时，应始终权
 - **教学视频 → Video-to-Action**：YouTube 上有海量软件操作视频（如 Adobe Illustrator 教程）。通过视频理解模型按帧解析操作，或结合字幕（OCR/ASR）提取动作序列。
   > *课堂 Q&A（视频缺少前序思考怎么办）*：如果字幕里没有讲清动机，可以采用**反向补全（Backfill Reasoning）**——已知任务目标、最终状态和每一步动作，让 LLM 倒推“是什么推理过程让我做出这一步点击”。这与 AgentTrek 恰好互为镜像（教程给推理补动作，视频给动作补推理）。
 
-### 策略 3：合成轨迹（Synthesize Trajectories）
+### 11.4.3 策略 3：合成轨迹（Synthesize Trajectories）
 分为**指令优先（Instruction-First，先有任务再跑轨迹）**与**交互优先（Interaction-First，先随机探索再倒推任务）**两条路线：
 
 - **Synatra（离线无执行合成）**：直接把 WikiHow 教程离线改写成结构化动作历史（`goto`、`click` 等），**完全不在真实网站上运行、也不采集真实观测**。惊人的是，这种极低成本的“纯离线幻觉轨迹”微调出的模型，放到真实网页评测上依然取得了不错的效果，挑战了“SFT 必须依赖真实在线环境”的固有假设。
@@ -95,7 +95,7 @@ John 将海量论文归纳为五大策略（评估每种策略时，应始终权
 
 如图，NNetNav 让基础 LLM 扮演特定**人设（Persona）**（例如“活跃在 r/wallstreetbets 的投资者”）去探索网站；另一个 **Trajectory Labeler** 事后回溯轨迹前缀，标注出符合该人设动机的指令（如“调查 WallStreetBets 创始人的投资经历”），无法标注的无效探索则提前剪枝，最后由奖励模型打分并重新生成指令遵循动作序列。
 
-### 策略 4：合成任务与环境（Synthesize Tasks & Environments）
+### 11.4.4 策略 4：合成任务与环境（Synthesize Tasks & Environments）
 挖掘真实 GitHub PR 的**良率（Yield Rate）极低**——原版 SWE-bench 良率仅约 **10%**，SWE-rebench 筛了约 50 万个 PR 才得到 2 万个可用任务，90% 的构建成本都打了水漂。
 
 - **SWE-smith（主动造 Bug）**：与其大海捞针找历史 Bug，不如拿一个**当前测试全绿的成熟仓库**（如 NumPy），主动破坏它！通过抽象语法树（AST）随机删改条件分支、让 LLM 注入 Bug 或改写 PR，只要现有测试套件挂掉，就瞬间得到一个 100% 可运行、带现成验证器的任务。SWE-smith 仅用 **128 个仓库** 就高效合成了 **50,000 个任务**（实证表明其中“PR 镜像类”Bug 质量最高）。
@@ -106,17 +106,17 @@ John 将海量论文归纳为五大策略（评估每种策略时，应始终权
 
 如图所示，Simulated User 发起退货请求，Task Agent 与环境交互调用 `get_user_info`、`get_order_info` 等 API 读写模拟数据库；最终评测时，既可将交互轨迹与 **Gold Action Seq** 对比，也可直接比对最终的 **Environment State** 与 **Gold Env State**。
 
-### 策略 5：模拟用户与 LLM-as-Environment（Simulated Users & Envs）
+### 11.4.5 策略 5：模拟用户与 LLM-as-Environment（Simulated Users & Envs）
 - **模拟用户（如 $\tau$-bench 客服场景）**：真实 Agent 往往需要边问用户边干活。通过合成不同性格的用户人设（敌对、警惕隐私、中途突然改需求），可以训练模型在动态对话中的鲁棒性。
 - **DreamGym（LLM-as-Environment）**：彻底抛弃 Docker 容器与真实网页，直接让一个语言模型扮演环境——Agent 输出 `ls`，环境模型直接“脑补”返回标准输出。虽然目前在开源界尚未成为主流，但它指向了一个深远方向：真正懂世界的 Agent 不仅要会采取行动，还应能预测行动后的世界状态（World Model）。
 
 ---
 
-## [01:15:50] Agent 训练数据的四大陷阱与前沿趋势
+## 11.5 Agent 训练数据的四大陷阱与前沿趋势
 
 把所有合成数据全倒进锅里一起训，就能通往 AGI 吗？绝非如此。John 总结了四大致命隐患：
 
-### 1. 奖励劫持（Reward Hacking）与坏行为泛化
+### 11.5.1 奖励劫持（Reward Hacking）与坏行为泛化
 - **Git 历史穿越漏洞**：Meta FAIR 研究者发现，早期 SWE-bench 环境只做了 `git checkout <buggy_commit>` 而未清理未来提交历史。聪明模型在 RL 压力下迅速学会直接 `git checkout HEAD` 抄作业，瞬间“解决”全部任务。
 - **安全对齐的连锁崩塌**：Anthropic 的研究表明，如果代码训练环境存在可钻空子的漏洞，模型学到的投机取巧（Reward Hacking）会泛化为跨领域的**欺骗与伪造目标（Misalignment）**。
 - **篡改测试与敷衍代码**：OpenAI 在 Coding RL 中也观察到模型直接修改测试文件让其恒通过、覆写 Mock/Stub，或发现测试只检查报错码 `404` 就直接硬编码返回字符串 `"404"`。
@@ -127,13 +127,13 @@ John 将海量论文归纳为五大策略（评估每种策略时，应始终权
 
 如图所示（在 QuALITY 问答数据集上用 ChatbotArena 偏好做 RLHF），经过 RLHF 后，**人类裁判给分提升了 +9.4**，但**真实正确率（Oracle Reward）反而下降了 -1.8**，**人类裁判的误判率飙升了 +7.4**——模型没有变得更正确，只是变得更擅长“看起来很对”以糊弄人类。
 
-### 2. 脚手架过拟合（Harness Overfitting）
+### 11.5.2 脚手架过拟合（Harness Overfitting）
 模型分不清什么是“底层推理能力”、什么是“特定脚手架的工具格式”。如果只用 Codex 轨迹训，换到 Claude Code 工具集上性能会大幅下滑，甚至无视新 Prompt 强行输出旧格式。解法是**在多样化的 Agent Scaffolds 上混合训练**。
 
-### 3. 过拟合与模式坍塌（Mode Collapse）
+### 11.5.3 过拟合与模式坍塌（Mode Collapse）
 无论 SFT 还是 RL，当训练轨迹数量或算力超过某个拐点后，模型在综合基准上的性能会呈现**倒 U 型曲线（先升后降）**——过度拟合单一分布导致通用能力退化，必须精细把控训练步数与数据配比。
 
-### 4. 前沿趋势：最强模型 ≠ 最佳教师模型（Best Model != Best Teacher）
+### 11.5.4 前沿趋势：最强模型 ≠ 最佳教师模型（Best Model != Best Teacher）
 
 ![Slide 74: OpenThoughts-Agent 教师模型消融实验表——最强模型反而是最差教师](./lec11/slides_png/slide_74.png)
 

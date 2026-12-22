@@ -8,11 +8,11 @@
 
 ---
 
-## [00:00:05] 课程概览与 RAG 遗留问题收尾
+## 4.1 课程概览与 RAG 遗留问题收尾
 
 今天的主题是 **工具使用（Tool Use）**。课程结构如下：先用几分钟补全上一讲 RAG 的核心失效问题（尤其是长上下文中的位置偏置与引用幻觉），随后深入讨论为什么 Agent 需要工具、工具的本质定义、如何让模型学会调用工具（Toolformer、ToolkenGPT）并扩展到上万个 API（ToolLLM、Gorilla）；接着从“训练模型适应工具”转向“标准化接口”（REST API、Function Calling、MCP）；最后梳理工具调用的代表性评测基准（BFCL、ToolBench、$\tau$-bench）与典型失败模式。
 
-### RAG 的深层局限：Lost in the Middle 与长上下文衰减
+### 4.1.1 RAG 的深层局限：Lost in the Middle 与长上下文衰减
 
 在进入工具使用前，我们先深入剖析上一讲末尾提到的几个经典 RAG 失效现象。
 
@@ -29,7 +29,7 @@
 
 同样来自该论文的另一组实验考察了**检索文档数量**的影响：随着传入文档从 5 篇增加到 50 篇，检索器（Contriever，黄色虚线）的召回率稳步攀升至接近 **90%**；但下游所有大语言模型阅读器（Claude-1.3、GPT-3.5-Turbo、LongChat 等）的准确率在 **10–20 篇文档之后就迅速饱和**在 50%–60% 区间，部分甚至略有下降。黄色曲线与下方各条曲线之间的巨大鸿沟，代表了**“虽然检索回来了，但模型根本用不上”的证据**。因此，盲目增大 top-$K$ 并不能提升效果，必须审慎选择 $K$ 值并做好重排（rerank）。
 
-### 引用幻觉（Citation Hallucinations）
+### 4.1.2 引用幻觉（Citation Hallucinations）
 
 早期大家推崇 RAG，一个重要理由是它能附带**引用来源（citations）**来遏制幻觉。但别忘了：**引用本身也是由 LLM 生成的，因此引用同样会产生幻觉**（例如震惊法律界的律师用 LLM 写诉状、引用完全捏造的判例事件）。
 
@@ -39,7 +39,7 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 
 这一问题如今也蔓延到了学术界：有团队核查了 NeurIPS 录用论文，发现了至少上百条捏造的参考文献；今年我担任程序主席的 ICLR 大会也遇到了大量幻觉引用，组委会甚至不得不对存在幻觉引用的投稿直接执行桌面拒稿（desk reject）。大家在做课程项目时务必引以为戒——一段看似权威、附带链接的文字，完全可能是伪造的。
 
-### 大海捞针测试（Needle in a Haystack）
+### 4.1.3 大海捞针测试（Needle in a Haystack）
 
 最后看一个非常直观的长上下文压力测试——**大海捞针（Needle in a Haystack）**：把一条孤立的事实藏进不同总长度（横轴）与不同文档深度（纵轴，从 0% 顶部到 100% 底部）的长文本里，让模型检索回答，绿色代表准确，红色代表失败。
 
@@ -50,7 +50,7 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 - **Claude 2.1（200K 窗口）**：短上下文几乎全绿，但随着长度拉长，大面积红色向中上部蔓延；只有靠近文档底部（即“刚刚读过的内容”）依然保持绿色。这首次直观证明：**支持 200K 窗口不等于能可靠利用 200K 窗口**。
 - **GPT-4（128K 窗口）**：整体绿得多，但在约 **73K 之后**且事实位于文档 **10%–50% 深度**的右上角区域，依然出现了明显的橙红退化区（0%–65%）。本质上还是同一个现象——Lost in the Middle。
 
-### 课堂问答
+### 4.1.4 课堂问答
 
 **Q1：为什么会出现“中间迷失”现象，背后有什么直觉解释？**
 - **A**：主要有两个层面：一是从注意力机制来看，对序列中早段或极长距离的依赖更难维持；二是某种类似人类的位置偏置捷径——信息过载时更倾向于记住最先看到和刚刚看到的内容，而忽略中间段落。后续讲 Agent 记忆（Memory）时我们还会再次遇到这一现象。
@@ -60,7 +60,7 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 
 ---
 
-## [00:17:40] 为什么需要工具？工具的本质是什么？
+## 4.2 为什么需要工具？工具的本质是什么？
 
 检索本身其实就是一种工具使用。回顾早期大模型（如 GPT-4）的局限：问“现任美国总统是谁”或“今天星期几”，它答不上来；更反直觉的是，正如 Yejin Choi 教授在演讲中指出的，能解高难数学竞赛题的 GPT-4，在简单如 `999 × 867` 的三位数乘法上，准确率居然只有 **59%**！
 
@@ -70,7 +70,7 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 
 即便换上更强的推理模型 **o1-mini**，当两个乘数的位数增加到 4 位以上时，准确率热力图也迅速由绿转红、一路跌至 0%。Dziri et al. (2023) 的系统评测表明，这并非某个模型的偶发 Bug，而是**普遍规律**：无论是多位乘法、逻辑谜题（Puzzle）还是动态规划（DP），一旦任务规模与推理步数增长，纯 LLM 的零样本准确率就会断崖式下跌（例如 GPT-4 在 5 位数×5 位数乘法和 6×6 谜题上的准确率均为 0）。
 
-### 为什么 LLM 必须借助工具？（三大能力盲区）
+### 4.2.1 为什么 LLM 必须借助工具？（三大能力盲区）
 
 | LLM 的先天短板 | 具体表现 | Agent 借助工具后的解法 |
 | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 
 正是能否调用工具，构成了“普通对话模型”与“Agent 系统”之间最核心的分水岭之一。
 
-### 什么是 LLM 工具？
+### 4.2.2 什么是 LLM 工具？
 
 给一个清晰实用的工作定义：
 > **LLM 工具（LM-used tool）是指运行在语言模型外部的计算机程序的函数接口；语言模型只需生成函数调用与输入参数，即可驱动外部程序完成任务。**
@@ -91,7 +91,7 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 
 工具的范畴极为广泛：除了知识检索、数值计算、现实世界交互（日历、邮件、天气）以及跨模态委托（调用文生图工具生成配图）之外，**任何我们过去训练好的专有模型、机器翻译系统或词典服务，也都可以封装成工具供 Agent 调用**。
 
-### 课堂问答
+### 4.2.3 课堂问答
 
 **Q1：十年前分布式对象与接口定义语言（IDL）极度强调严格的类型检查，而刚才的例子全是纯字符串，仿佛抛弃了类型检查。遇到接口语义变更或版本演进怎么保证调用不出错？**
 - **A**：非常敏锐的工程问题！正因为依赖大模型生成调用字符串，模型不仅会幻觉引用，也经常**幻觉参数名、参数类型甚至不存在的接口**，导致外部类型校验失败。这是工具调用最核心的失败模式之一，后半节课讲标准化 Schema 与评测时会进一步展开。
@@ -101,11 +101,11 @@ Liu et al. (2023) 对 Bing Chat、NeevaAI、Perplexity.ai 和 YouChat 四个主�
 
 ---
 
-## [00:30:50] 让模型学会调用工具：Toolformer 与 ToolkenGPT
+## 4.3 让模型学会调用工具：Toolformer 与 ToolkenGPT
 
 （接下来进入本讲数学密度最高的部分。）核心问题是：**从机器学习视角出发，模型怎么知道“什么时候该用工具、该用哪个工具、传什么参数、以及如何把返回结果融入后续生成”？**
 
-### 1. Toolformer（Schick et al., 2023）：自监督学会用工具
+### 4.3.1 Toolformer（Schick et al., 2023）：自监督学会用工具
 
 Meta 提出的 **Toolformer** 是该领域的里程碑工作。它只配置了 **5 个基础工具**（问答系统、计算器、搜索引擎、翻译系统、日历），目标是将普通文本语料自动改写为**内嵌 API 调用的增强语料**，再微调一个 6B 的小模型（GPT-J 6B），让它在推理时自然决定何时插入工具调用。
 
@@ -138,7 +138,7 @@ $$L_i(\mathbf{z}) = -\sum_{j=i}^{n} w_{j-i} \cdot \log p_M(x_j \mid \mathbf{z}, 
 - *关于外部服务稳定性*：如果训练期执行外部 API 时服务器挂了或返回缓存错误怎么办？答：确实会直接污染过滤信号，这也是基于静态训练方法的脆弱之处。
 - *关于现代 Agent 的调用机制*：Toolformer 是在逐 token 生成流中随时触发工具调用；而今天的现代 Agent 更多是以“轮次（turn）”为单位，先规划决定调哪个工具，失败后再切换另一个工具，形成完整轨迹（trace）。
 
-### 2. ToolkenGPT（Hao et al., 2024）：把工具当成词表里的“词”
+### 4.3.2 ToolkenGPT（Hao et al., 2024）：把工具当成词表里的“词”
 
 沿着“工具即特殊 token”的思路，**ToolkenGPT** 更进一步：为每个工具分配一个专属的词元——**Toolken（Tool + Token）**，并只微调这些新工具词元的**嵌入向量（embeddings）**，完全冻结原 LLM 权重！
 
@@ -159,11 +159,11 @@ ToolkenGPT 成功把工具规模扩展到了 **234 个**，但从评测表（Fun
 
 ---
 
-## [00:50:30] 扩展到海量工具：ToolLLM 与 Gorilla
+## 4.4 扩展到海量工具：ToolLLM 与 Gorilla
 
 Toolformer 只有 5 个工具，ToolkenGPT 有 234 个；如果面对现实世界中成千上万个 API 怎么办？
 
-### 1. ToolLLM / ToolBench（Qin et al., 2023）：16,000+ 真实 API
+### 4.4.1 ToolLLM / ToolBench（Qin et al., 2023）：16,000+ 真实 API
 
 **ToolLLM** 用了一套非常典型的“合成数据 + 蒸馏微调”流水线：
 1. 从 RapidAPI 抓取了超过 **16,000 个真实 API**；
@@ -173,7 +173,7 @@ Toolformer 只有 5 个工具，ToolkenGPT 有 234 个；如果面对现实世�
 
 *(课堂讨论补充：有同学问如今前沿模型屏蔽了内部思维链以防蒸馏，还能不能做小模型微调？老师指出，这类新一代蒸馏并不需要窃取闭源模型的隐藏思维链，只需将任务拆解为清晰的指令步骤，让强模型生成“用户提问”与“显式工具使用步骤”，即可构建有效的 SFT 训练集。)*
 
-### 2. Gorilla（Patil et al., 2023）：检索感知微调与 AST 幻觉量化
+### 4.4.2 Gorilla（Patil et al., 2023）：检索感知微调与 AST 幻觉量化
 
 随着工具数量暴涨，新的痛点凸显出来——**API 幻觉**。例如要求调用语音转文本模型，GPT-4 可能会在 `torch.hub.load` 中捏造不存在的参数 `source="local"`；Claude 则可能混淆相近库，误调成翻译模块。
 
@@ -191,7 +191,7 @@ UC Berkeley 提出的 **Gorilla** 聚焦于 HuggingFace Model Hub、PyTorch Hub 
 
 在 Accuracy vs. Hallucination 散点图（越靠左上角越好）中，无论零样本还是搭配 BM25 / GPT / Oracle 检索器，**Gorilla 都在显著压低幻觉率的同时取得了最高准确率**（如 Torch Hub 61.82%、HuggingFace 47.45%、TensorFlow Hub 64.96%）。
 
-### 四种“学习调用工具”范式横向总结
+### 4.4.3 四种“学习调用工具”范式横向总结
 
 | 维度 | Toolformer | ToolkenGPT | ToolLLM | Gorilla |
 | :--- | :--- | :--- | :--- | :--- |
@@ -204,13 +204,13 @@ UC Berkeley 提出的 **Gorilla** 聚焦于 HuggingFace Model Hub、PyTorch Hub 
 
 ---
 
-## [01:02:10] 范式转移：从训练模型到标准化接口（REST → Function Calling → MCP）
+## 4.5 范式转移：从训练模型到标准化接口（REST → Function Calling → MCP）
 
 回头审视上述四种方法，它们都有一个共同的致命伤——**“改模型来迁就工具（Change the model to fit the tools）”**。现实世界中每天都有成百上千的新 API 诞生，难道每多一个新工具就要重新微调模型或重训词向量吗？这在工程上根本无法扩展。
 
 因此，工业界发生了决定性的范式转移：**不再改造模型，而是改造工具的描述方式——建立标准化接口，让任何模型在运行时都能即插即用地理解并调用新工具**。
 
-### 标准化接口的三代演进
+### 4.5.1 标准化接口的三代演进
 
 | 演进阶段 | 面向对象 | 核心机制 | 典型形态 | 局限性 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -220,7 +220,7 @@ UC Berkeley 提出的 **Gorilla** 聚焦于 HuggingFace Model Hub、PyTorch Hub 
 
 用一句大白话概括：**REST 是写给人看的英文文档，Function Calling 是写给模型看的 JSON Schema，而 MCP 是写给整个生态复用的通用协议**。
 
-### 深入 MCP（Model Context Protocol）
+### 4.5.2 深入 MCP（Model Context Protocol）
 
 ![Slide 51: Model Context Protocol (MCP) 连接各类 AI 应用与外部数据源/工具](./lec04/slides_png/slide_51.png)
 
@@ -235,7 +235,7 @@ MCP 运行时的两大核心 JSON-RPC 2.0 交互原语：
 1. **工具发现（`tools/list`）**：Client 询问“你有哪些工具？”，Server 返回工具清单，每项包含 `name`、`description` 和标准的 JSON `inputSchema`（含参数类型、枚举值与必填项）。
 2. **工具执行（`tools/call`）**：模型选定工具并填好符合 `inputSchema` 的 `arguments`，通过 `tools/call` 发给 Server，拿回 `content` 数组交还给 LLM。
 
-### 实战示例：用 FastMCP 封装课程 LMS 接口与双侧鉴权
+### 4.5.3 实战示例：用 FastMCP 封装课程 LMS 接口与双侧鉴权
 
 在工程中我们不需要手写冗长的 JSON-RPC 协议细节，借助 `FastMCP` 可以直接从现有的 OpenAPI 规范自动生成 MCP 工具（将 `GET /assignments`、`GET /submissions`、`POST /grade` 分别映射为 `list_assignments`、`get_submissions`、`post_grade`）：
 
@@ -266,7 +266,7 @@ mcp.run(transport="http", port=8001)
 
 ---
 
-## [01:15:20] 工具使用基准评测与失败模式
+## 4.6 工具使用基准评测与失败模式
 
 课程最后介绍了三大主流评测基准及工程中最核心的可靠性指标：
 
@@ -274,7 +274,7 @@ mcp.run(transport="http", port=8001)
 2. **ToolBench（Qin et al., 2023）**：覆盖 16,000+ 真实 RapidAPI 接口，重点评测复杂多步 API 链路的规划与执行能力。
 3. **$\tau$-bench（Tool-Agent-User Interaction, Yao et al., 2024）**：引入了模拟人类用户的多轮交互，测试 Agent 在真实业务场景（如零售退换货 `τ-retail` 115 题、航空改签 `τ-airline` 50 题）下同时遵守业务政策与调用读写工具的能力。近两年已进一步演化出 $\tau^2$-bench、知识库与语音等扩展版本。
 
-### 为什么需要 $\text{pass}^k$ 而不是 $\text{pass}@k$？
+### 4.6.1 为什么需要 $\text{pass}^k$ 而不是 $\text{pass}@k$？
 
 ![Slide 64: pass^k 与 pass@k 公式对比及 tau-bench 数据集规模](./lec04/slides_png/slide_64.png)
 
@@ -286,7 +286,7 @@ $$\text{pass}^k = \mathbb{E}_{\text{task}} \left[ \frac{\binom{c}{k}}{\binom{n}{
 
 从右侧 Figure 4 可以清晰看到两条完全相反的趋势：随着试验次数 $k$ 增大，虚线 $\text{pass}@k$ 不断逼近 90%–100%，让人产生“模型很强”的错觉；而实线 **$\text{pass}^k$ 却断崖式暴跌**——即使是表格中 $\text{pass}^1$ 最高的 `gpt-4o`（retail **61.2%**、airline **35.2%**、均分 **48.2%**），在 $k=8$ 时的连续成功率也跌到了 25% 左右。这警示我们在构建生产级 Agent 时，**稳定性与一致性（$\text{pass}^k$）远比单次惊艳表现重要**。
 
-### 工具使用的三大类典型失败模式
+### 4.6.2 工具使用的三大类典型失败模式
 
 | 层次 | 失败模式 | 具体表现 |
 | :--- | :--- | :--- |

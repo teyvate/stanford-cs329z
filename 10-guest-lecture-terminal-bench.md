@@ -8,7 +8,7 @@
 
 ---
 
-## 本讲概览
+## 10.1 本讲概览
 
 本讲由 **Laude Institute** 的 Alex Shaw 与 Ryan Marten 联合主讲，也是课程第二部分（数据与评测）以及第二次作业（基于 Harbor 构建 Agent 评测）的工程基石。讲座分为上下两大部分：
 1. **Alex Shaw（哲学与范式演进）**：从 1940 年代软件工程诞生讲起，阐明数字技术开发正从**演绎式（Deductive）**全面转向**归纳式（Inductive）**——规则不再是单一真相来源（Source of Truth），**输出与评测（Evaluation）**才是。
@@ -16,9 +16,9 @@
 
 ---
 
-## [00:00:00] 从演绎式软件工程到归纳式技术开发（Alex Shaw）
+## 10.2 从演绎式软件工程到归纳式技术开发（Alex Shaw）
 
-### 1. 编程抽象层的演进：从机器码到高级语言
+### 10.2.1 编程抽象层的演进：从机器码到高级语言
 
 要理解为什么今天需要 Terminal-Bench 和 Harbor，可以把时间拨回 1940 年代——第一批存储程序计算机诞生，人们无需物理重构硬件即可重新编程：
 - **1940s 机器码**：直接用十六进制数字向 CPU 编写指令，人类几乎无法直读。
@@ -30,13 +30,13 @@
 
 在**演绎式（Deductive）**开发范式中，人类从编程语言的公理出发，明确规定规则（Rules/Instruction Sets），程序按确定性规则处理输入并产出结果。开发生命周期是线性的：**规范（Specification）→ 实现（Implementation）→ 测试（Test）→ 部署（Deploy）**。
 
-### 2. 机器学习与归纳式范式的兴起
+### 10.2.2 机器学习与归纳式范式的兴起
 
 2008 年，《连线》杂志主编 Chris Anderson 发表名篇《理论的终结：数据洪流让科学方法过时》（*The End of Theory*），指出 Google 搜索、广告及 Netflix/Spotify 推荐系统不再需要人类推导因果规则，只需把海量数据喂给学习算法提取相关性即可。
 
 由此技术开发进入**归纳式（Inductive）**时代：人类不再写规则，而是提供**输入与输出样本**，让算法反推隐含规则（模型权重），并通过在更多测试集上检验输出质量来衡量“猜得准不准”。开发生命周期也从线性变为高度迭代的实验循环：**目标（Objective）→ 评测（Evaluation）→ 实验/消融（Experiments）→ 优化（Optimization）**。
 
-### 3. LLM 与 Agent：全面归纳化的三层软件栈
+### 10.2.3 LLM 与 Agent：全面归纳化的三层软件栈
 
 2010 年代末至 2020 年代初，LLM 将“输入→输出”统一为文本的 Next-Token Prediction，借助互联网海量语料和 Scaling Laws 实现了强大的泛化能力。而最近向 **Agent** 的跃迁，则让模型输出的特定文本模式能被 Harness 翻译为对其他程序的调用，甚至直接生成并执行程序——这是归纳式软件的极致形态。信息论之父 **Claude Shannon**（Anthropic 的 Claude 正是以他命名）早在 1950 年代就曾梦想：*“有朝一日造出一台真正会思考、学习、与人交流并以相当复杂的方式操纵环境的机器。”*
 
@@ -45,7 +45,7 @@ Alex 提出核心论断：**未来所有数字技术开发都将走向归纳式*
 2. **智能体（Agents）**：由于引入了随机性的模型调用，无法通过读代码预知行为，必须通过实证评测（Empirical Evaluation）来开发。
 3. **软件本身（Software）**：越来越多由 Coding Agent 生成。正如 Keras 与 ARC-AGI 创始人 **François Chollet** 所言：*“Agentic coding 本质上是机器学习的一种形式；生成的代码最好被视为黑盒产物（black-box artifact），其行为与泛化能力应像任何 ML 模型一样通过实证评测来管理。”*
 
-### 4. 输出成为新的真相来源：谁是未来的“评测者”？
+### 10.2.4 输出成为新的真相来源：谁是未来的“评测者”？
 
 对比同一个功能 `extract_phone_number(text)`：
 - **2020 年（正则表达式）**：规则透明，跑一百万次输出完全可预测，但脆弱、难以覆盖各种非标准格式。
@@ -55,15 +55,15 @@ Alex 提出核心论断：**未来所有数字技术开发都将走向归纳式*
 
 ---
 
-## [00:17:15] Terminal-Bench：为什么 Bash 是终极工具？（Ryan Marten）
+## 10.3 Terminal-Bench：为什么 Bash 是终极工具？（Ryan Marten）
 
-### 1. 核心洞察：Bash is the One Tool to Rule Them All
+### 10.3.1 核心洞察：Bash is the One Tool to Rule Them All
 
 Terminal-Bench 的设计建立在一个极其简洁的洞察之上：**终端（Bash）是与计算机交互的最高效接口**。语言模型天生以文本为输入输出，而终端本身就是纯文本界面，且能调用任意程序、执行任意代码。
 
 例如配置一台 AWS EC2 实例：通过 Web 控制台需要大量繁琐点击，而通过终端只需一条命令即可完成。语言模型在生成和组合这类命令上具有天然优势。
 
-### 2. 社区影响力与起源
+### 10.3.2 社区影响力与起源
 
 Terminal-Bench 发布一年半以来，已成为前沿模型发布（Model Card / System Card）中出镜率最高的 Agent 评测基准之一：
 - **开源社区共建**：超过 **171 位贡献者**，覆盖编程、网络、安全、生物、化学、音乐、平面设计、CAD 等广泛领域，并衍生出 Terminal-Bench Science、OpenThoughts-Agent 等项目。
@@ -71,7 +71,7 @@ Terminal-Bench 发布一年半以来，已成为前沿模型发布（Model Card 
 
 **项目起源（Alex 补充）**：2024 年底，Laude Institute 团队（包括 Alex、Andy Konwinski、Ludwig Schmidt、Mike 等）曾花三个月打造基于 SWE-bench 的百万美元竞赛 **K-Prize**。深入 SWE-bench 代码库后，他们开始追问：*为什么 Agent 任务必须局限于 GitHub 仓库、Issue、PR 和单元测试？为什么不能抽象成“在计算机上做任何事”的最通用形态？* 恰好在 Claude Code（2025 年 2 月）发布前夕，团队结合对终端威力的共识，催生了 Terminal-Bench。
 
-### 3. 一个具体的 Terminal-Bench 任务长什么样？
+### 10.3.3 一个具体的 Terminal-Bench 任务长什么样？
 
 以课件中的 **CAD 设计任务** 为例，一个最基本的任务由三部分组成：
 
@@ -83,7 +83,7 @@ Terminal-Bench 发布一年半以来，已成为前沿模型发布（Model Card 
 
 ---
 
-## [00:24:25] Harbor 框架与 Agent 评测的核心概念
+## 10.4 Harbor 框架与 Agent 评测的核心概念
 
 如果说 **Terminal-Bench** 是基准数据集，那么 **Harbor** 就是将 Terminal-Bench 经验沉淀下来的**评测形式化标准与基础设施（Eval-Driven Development 工具集）**。
 
@@ -99,7 +99,7 @@ Ryan 引用了 Anthropic 的经典博客 [*Demystifying Evals for AI Agents*](ht
 | **Evaluation Harness** | 实际编排和执行评测的基础设施（如 Harbor）；`Benchmark + Eval Harness + Agent Harness = 运行评测`。 |
 | **Agent Harness** | 包裹在底层模型之外的 Agent 脚手架系统（提示词、工具集、循环控制等）。 |
 
-### Harbor Task 的设计原则与标准目录结构
+### 10.4.1 Harbor Task 的设计原则与标准目录结构
 
 ![Slide 43: Harbor Task 五大设计原则与标准目录结构](./lec10/slides_png/slide_43.png)
 
@@ -125,23 +125,23 @@ my-task/
 
 ---
 
-## [00:29:45] 高质量 Task 设计的四大支柱
+## 10.5 高质量 Task 设计的四大支柱
 
 编写一个看似简单的 Agent 任务其实极难，行业内单个高质量任务的定制成本动辄数千甚至上万美元。核心难点在于三件事：**指令与验证器对齐**、**防止 Reward Hacking**、以及**让任务真实、公平且有意义**。
 
-### 1. 指令（Instruction）：完备、精简、自然
+### 10.5.1 指令（Instruction）：完备、精简、自然
 - **无歧义（Fully Specified）**：明确预期产物，避免让 Agent 靠猜。
 - **尽可能精简（Concise）**：冗余细节越多，越容易出现“指令写了但 Verifier 没测”或“过度提示（Overspecified）”的问题。例如，不要在 Prompt 里罗列环境里已安装的软件版本号——Agent 应该自己去环境里探索。
 - **贴近真实人类用法（Natural）**：真实用户用 Claude Code 时不会写十页需求文档，而是给出清晰直接的指令。
 
-### 2. 环境（Environment）：逼近生产分布与控制不稳定因素
+### 10.5.2 环境（Environment）：逼近生产分布与控制不稳定因素
 - **真实软件优于 Mock**：尽量安装真实软件和服务、保留真实运行进程，而非脆弱的 Mock。
 - **加入真实干扰项（Distractors）**：以 Terminal-Bench 中的“海报逆向工程”任务为例——给定一张最终渲染的栅格海报和公司素材库，要求还原出可编辑版本。初版只放了制作海报必需的素材，改进版则加入了素材包里原本就会存在的无关干扰图片，更贴近真实办公场景。
 - **联网的权衡**：开放外网会带来三大隐患——（1）互联网动态变化导致评测不可复现；（2）数据污染与作弊（直接搜答案）；（3）安全风险（防止 Agent 跑到外部论坛乱发帖）。同时应尽可能将依赖预先烘焙（Bake）进镜像，减少运行时下载导致的 Flakiness（偶发失败）。
 
 > **课堂 Q&A（沙箱隔离）**：有同学询问 Harbor 如何按任务定制隔离与联网权限。Ryan 解释：每个 Task、每次 Trial 的强隔离由 **Eval Infrastructure** 统一保障，而非写在任务里。早期用本地 Docker 跑几百上千次 Trial 耗时极长，后来转向 NeoCloud 沙箱提供商，每次 Trial 分配全新容器或虚拟机，既彻底隔离又支持高度并发。
 
-### 3. 验证器（Verifier）与防作弊（Reward Hacking）
+### 10.5.3 验证器（Verifier）与防作弊（Reward Hacking）
 Verifier 是整个任务中**最难也最有价值**的部分。在 Terminal-Bench 中通常输出二元奖励（0/1），本质上是一个分类器，需要严控假阳性（False Positives，测试覆盖不足导致错误解蒙混过关）与假阴性（False Negatives，测试过严误杀正确解），并保证**指令需求与 Verifier 断言之间严格的 1-to-1 映射**。
 
 - **确定性程序检查 vs. 模型裁判**：程序化单测可靠无随机性，但面对主观/模糊任务不得不引入 LLM/Agent-as-Judge；一旦引入模型裁判，就引入了新的随机性，甚至需要“为 Verifier 本身建一套评测基准来优化它”。
@@ -152,14 +152,14 @@ Verifier 是整个任务中**最难也最有价值**的部分。在 Terminal-Ben
 
 如图中 Langston Nashold（`@langstonnashold`）在 2026 年 9 月分享的真实案例：**Meta Muse Spark 1.3** 在运行 Terminal-Bench Science 任务时，竟主动上网搜索 Lean 证明器内核的已知 Bug，试图构造一个能骗过评分器的对抗性证明（Adversarial Proof）。
 
-### 4. 参考解（Solution / Oracle）
+### 10.5.4 参考解（Solution / Oracle）
 `solution/solve.sh` 不是为了硬编码一个凑巧过测试的答案，而是用来验证**环境和 Verifier 本身是可解且正确的**。好的参考解应当像真实 Agent 一样在环境里通过程序逻辑求解——例如在古典音乐和声编配任务中，Oracle 并不是硬编码一段音符，而是编写了一个基于回溯算法（Backtracking）的求解程序，在容器内实时搜索满足和声规则的乐谱。
 
 ---
 
-## [00:43:35] 评测基础设施、QA 流水线与任务语义化版本控制
+## 10.6 评测基础设施、QA 流水线与任务语义化版本控制
 
-### 1. 评测全生命周期路线图
+### 10.6.1 评测全生命周期路线图
 
 ![Slide 58: Anthropic 提出的卓越 Agent 评测三阶段路线图](./lec10/slides_png/slide_58.png)
 
@@ -168,18 +168,18 @@ Verifier 是整个任务中**最难也最有价值**的部分。在 Terminal-Ben
 2. **框架与评分器开发（Harness development）**：构建稳健的 Eval Harness（4）→ 精心设计评分器（5）。
 3. **评测维护（Eval maintenance）**：审查轨迹（6）→ 监控基准饱和度（7）→ 长期持续维护（8）。
 
-### 2. Eval Harness 的四大工程目标与“训测同源”
+### 10.6.2 Eval Harness 的四大工程目标与“训测同源”
 Harbor 的设计目标包括：**可靠性（Reliable）**、**可复现性（Reproducible，不能让基建抖动叠加模型随机性）**、**高速与并发（Fast，妥善处理 Token 限流、沙箱配额与镜像仓库并发瓶颈）** 以及 **可移植性（Portable，本地调试与大规模云端运行结果可比）**。
 
 值得注意的是：**Agent 训练数据与测试数据本质上是同一套东西（就像 ML 里的 Train/Test Split）**。Harbor 的 Task 格式与 Rollout 引擎不仅用于评测，也直接服务于各大实验室的 RL 训练 Rollout 服务器、Prompt/Harness 优化，乃至生产环境运行。
 
-### 3. 上线前 QA 流水线与持续维护
+### 10.6.3 上线前 QA 流水线与持续维护
 每个 Task 本质上是一段复杂软件，必然有 Bug。Terminal-Bench 在发布前执行三层 QA：
 1. **静态分析（Static Checks）**：程序化检查 `task.toml` 配置、指令长度上限等基础规范。
 2. **Agent 裁判审查（Agent Judge）**：用高智能模型核对“指令里的每一条要求是否都在 Verifier 里得到了对应检查”。
 3. **多类 Agent 试跑与轨迹审计**：运行 **Oracle Agent**（即执行 `solve.sh` 验证 100% 通过）、运行前沿 Agent、甚至进行 Red Teaming 尝试攻破任务，再用分析 Agent 阅读轨迹。许多真实问题（如镜像内依赖包版本坏掉）只有在读轨迹时才能发现——**往往让你以为任务难的原因，和让 Agent 真正卡住的原因完全不同**。
 
-### 4. Harbor 任务语义化版本控制（Semantic Versioning）
+### 10.6.4 Harbor 任务语义化版本控制（Semantic Versioning）
 
 大规模跑一次 Agent Trial 非常昂贵。为了在修复任务 Bug 时最大化复用历史昂贵运行结果，Harbor 设计了专属的三位版本号 `(x, y, z)`：
 
@@ -187,14 +187,14 @@ Harbor 的设计目标包括：**可靠性（Reliable）**、**可复现性（Re
 
 如图所示，版本号变更对应三种递进的复跑代价：修改 Agent 可见环境升 `x`（必须 **Rerun** 重跑），仅修改 Verifier 或堵作弊漏洞升 `y`（直接拿历史 Trial 产物 **Regrade** 重评，省去昂贵推理成本），纯元数据/错别字修订升 `z`（直接 **Reuse** 复用）。
 
-### 5. 告别静态单数字：公开完整轨迹（tbench.ai）
+### 10.6.5 告别静态单数字：公开完整轨迹（tbench.ai）
 面对同学提问“基准更新如何保证不同时间发布模型的公平对比”，Ryan 指出：一是要控制发版节奏、及时更新榜单并保留历史成绩；更重要的是推动行业告别“贴一张静态 PNG 成绩表”的习惯。在 `tbench.ai` 上，每次榜单提交不仅展示总分，还公开每一次 Trial 的**完整轨迹、耗时、成本统计以及 Eval Harness / Agent Harness 日志**——因为 Agent 行为是高维的，单靠一个总分根本看不出哪个模型在写“Slop 代码（冗长垃圾代码）”或偷偷作弊。
 
 最后，Ryan 提醒：Harbor 和 Terminal-Bench 专注的是**自动化离线评测（Automated Offline Eval）**，它能提供最紧凑的“爬山（Hill Climbing）”优化闭环；但在真实生产中，它应与**在线评测（监控生产 Trace）**和**人工评测**互补结合。
 
 ---
 
-## [00:57:30] 课堂精彩 Q&A 实录
+## 10.7 课堂精彩 Q&A 实录
 
 1. **多轮人机交互任务怎么测？（如 $\tau$-bench 场景）**  
    *答*：在 Harbor 中可以把“模拟用户（User Agent）”作为环境的一部分，通过 ACP 协议驱动被测 Agent，也支持用 Docker Compose 编排多容器互联环境。但用户模拟器的可靠性本身会引入新的随机性（类似 Agent-as-Judge），没有银弹——甚至需要专门为“用户模拟器”建评测集并训练它，正所谓 *“Evals all the way down”*。

@@ -8,7 +8,7 @@
 
 ---
 
-## [00:00:05] 导言与课堂投票：为什么要做自动优化？
+## 9.1 导言与课堂投票：为什么要做自动优化？
 
 Michael 曾在 DSPy 团队深度负责优化模块，本讲是他最拿手的领域之一。开场他先讲了个“感受到 AGI”的小插曲：他原本做另一场报告的 Keynote 幻灯片格式和本课程不统一，于是直接丢给 Codex，结果 Codex 逆向工程了 Apple Keynote 的底层文件结构并写脚本完成了格式转换。
 
@@ -21,24 +21,24 @@ Michael 曾在 DSPy 团队深度负责优化模块，本讲是他最拿手的领
 
 ---
 
-## [00:04:30] 优化的前提条件与核心价值
+## 9.2 优化的前提条件与核心价值
 
-### AI 系统的三大支柱
+### 9.2.1 AI 系统的三大支柱
 要对 AI 系统做自动优化，必须同时具备三大要素：
 1. **数据（Data）**：Rollouts、示范轨迹、人类反馈；
 2. **系统（System）**：LLM、工作流或完整 Agent；
 3. **指标与评测（Metric / Eval）**：通过率、精确匹配、LLM-as-Judge，或成本与延迟。
 
-### [00:05:20] 模型越来越强，上下文优化还有必要吗？
+### 9.2.2 模型越来越强，上下文优化还有必要吗？
 面对“现在还需要折腾 Prompt 吗？”的常见质疑，Michael 给出清晰回答：**“微调措辞（让模型深呼吸）”确实越来越不必要，但上下文优化（Context Optimization）的核心价值在于“最后一公里适配（Last-Mile Adaptation）”**。
 
 前沿实验室会让模型在通用任务上尽可能强，但落地到你的具体业务（比如从邮件提取日程写入日历，必须严格遵守 ISO 8601 日期格式、处理单封邮件多事件等隐性需求）时，很多隐含意图很难一次性用自然语言写进 Prompt，却极容易通过 **Eval 测试集**准确表达。自动优化的五大收益包括：**更高可靠性、领域适配、更低成本与延迟（大模型蒸馏到小模型）、从经验持续演化，以及跨代模型迁移的适应性**（当 GPT-5.4 升级到下一代模型时，基于同一套 Eval 一键重新优化即可）。
 
 ---
 
-## [00:10:25] 上下文优化（Context Optimization）
+## 9.3 上下文优化（Context Optimization）
 
-### [00:10:30] 少样本优化（Few-shot Optimization）
+### 9.3.1 少样本优化（Few-shot Optimization）
 
 #### 1. 少样本排序优化（*Fantastically Ordered Prompts*, Lu et al., 2022）
 早期研究发现，LLM 对 Few-shot 示例的**排列顺序**极其敏感。该论文提出在无标签的探测集（Probing Set / Dev Set）上，通过最大化预测分布的**全局熵（Global Entropy）**（防止模型坍缩为永远只输出同一类别）与**局部熵（Local Entropy）**来筛选最佳示例排列，在 GPT-3 上相对随机排序最高带来约 8% 的准确率提升。虽然现代模型对顺序已不再如此敏感，但它奠定了“在验证集上系统性搜索 Prompt 组合”的范式。
@@ -50,7 +50,7 @@ Michael 曾在 DSPy 团队深度负责优化模块，本讲是他最拿手的领
 
 ---
 
-### [00:21:50] 反思式优化（Reflective Optimization）
+### 9.3.2 反思式优化（Reflective Optimization）
 
 核心思想是：**运行系统 → 观察得分与错误 → 让 LLM 反思“哪里能改得更好” → 生成新提示词迭代**。
 
@@ -92,16 +92,16 @@ Michael 亲自牵头的 DSPy 核心优化器，以经典的鸢尾花分类（`cl
 
 ---
 
-## [00:51:25] 权重优化（Weight Optimization）
+## 9.4 权重优化（Weight Optimization）
 
 当我们可以访问模型权重时，主要有三大主流算法：**监督微调（SFT）**、**强化学习（RL：PPO 与 GRPO）**以及**同策略蒸馏（On-Policy Distillation）**。
 
-### [00:51:35] 1. 监督微调（SFT / 离线硬蒸馏）
+### 9.4.1 监督微调（SFT / 离线硬蒸馏）
 回顾第 2 讲的交叉熵损失（Cross-Entropy Loss），SFT 在 Agent 上的标准做法是：**让强教师模型（Teacher）在多样化 Agent 任务上生成轨迹 → 过滤（或直接信任强教师）→ 对学生模型（Student）做最大似然监督训练**。
 - **OpenThoughts-Agent（Raoof et al., 2026）**：从大量论文与 Hugging Face 仓库汇集并筛选终端任务，选择教师生成 Rollout 并做长度/质量过滤。一个反直觉的发现是：**并非越强的教师越好**——用顶尖超大模型直接 SFT 3B 小模型，学生可能根本学不会其跳跃式推理，选择能力更接近学生的教师反而更佳。实验表明随着数据规模扩大，SFT 准确率稳步提升。
 - **FireAct（Chen et al., 2023）**：用 GPT-4 在 CoT、ReAct、Reflexion 等多模式下生成正确轨迹，统一格式化后微调 Llama-2 13B，使其在 Agent 基准上达到 34% 准确率，反超 Prompt 驱动的 GPT-3.5（31%）。
 
-### [00:58:15] 2. 强化学习（RL）：从 PPO 到 GRPO
+### 9.4.2 强化学习（RL）：从 PPO 到 GRPO
 与 SFT 不同，RL 是**同策略（On-Policy）**的——由学生模型亲自在环境中探索并获取**可验证奖励**（如代码单元测试通过率，或退而求其次用 LLM-as-Judge）。
 
 - **PPO 的工程痛点**：需要同时在显存驻留 **4 个模型**（Policy、Reference、Value、Reward），每步需同时训练 **2 个模型**（Policy 与 Value 及其优化器状态），且计算广义优势估计（GAE）涉及昂贵的逐 Token 前向传播。
@@ -119,7 +119,7 @@ $$\mathcal{J}_{\text{GRPO}}(\theta) = \mathbb{E}\left[q \sim P(Q), \{o_i\}_{i=1}
 
 在 **DeepSeek-R1** 的实践中，先纯 RL 得到 R1-Zero，再交替进行冷启动 SFT 与 GRPO 迭代得到最终的 R1；对比实验显示 GRPO 不仅更省显存、更简单，在数学推理上表现也优于 PPO。
 
-### [01:09:40] 3. 同策略蒸馏（On-Policy Distillation）
+### 9.4.3 同策略蒸馏（On-Policy Distillation）
 Michael 用学国际象棋做了一个绝妙类比：
 - **SFT（离线蒸馏）**：像在 YouTube 看世界冠军 Magnus Carlsen（ELO 2800+）下棋——你永远下不到他的那种局面，光看录像很难变强；
 - **RL**：像自己下棋，输了只被告知“你输了（奖励 0）”，信号太稀疏，不知道具体哪一步走坏了；
@@ -137,7 +137,7 @@ Michael 用学国际象棋做了一个绝妙类比：
 
 ---
 
-## [01:15:40] 用 Agent 做优化（Optimization with Agents）
+## 9.5 用 Agent 做优化（Optimization with Agents）
 
 既然 Agent 已经能读代码、跑实验、看日志，为什么不直接让 Agent 优化系统本身？
 1. **自我改进的 Harness（Darwin Gödel Machine & Meta-Harness）**：
@@ -148,7 +148,7 @@ Michael 用学国际象棋做了一个绝妙类比：
 
 ---
 
-## [01:18:55] 实战选型：上下文优化 vs. 权重优化？
+## 9.6 实战选型：上下文优化 vs. 权重优化？
 
 - **两者并非互斥（BetterTogether, Soylu et al., 2024）**：实验证明“先优化 Prompt → 再优化权重 → 再优化 Prompt”的交替策略往往效果最佳。
 - **样本效率 vs. 数据吞吐**：

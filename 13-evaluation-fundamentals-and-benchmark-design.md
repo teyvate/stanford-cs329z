@@ -8,7 +8,7 @@
 
 ---
 
-## 本讲概览
+## 13.1 本讲概览
 
 在前两讲探讨完如何构建和筛选 Agent 数据后，本讲切入课程的另一大支柱——**如何科学地衡量 Agent 的进步（Evaluation & Benchmark Design）**。
 
@@ -20,15 +20,15 @@
 
 ---
 
-## [00:00:05] 从 Next-Token Prediction 到非智能体 LLM 基准谱系
+## 13.2 从 Next-Token Prediction 到非智能体 LLM 基准谱系
 
 预训练的损失函数（Next-Token Prediction）能衡量语言模型的困惑度，却无法直接对应真实人类任务。在早期 NLP/语言学阶段，研究者针对词性标注、命名实体识别、垃圾邮件分类、阅读理解（如 Percy Liang 团队的 **SQuAD**）等分别构建定制模型；直到 Google DeepMind（Colin Raffel 等）的 **T5** 将所有语言理解任务统一为“Prompt → Response”的文本到文本范式，基准开始走向综合化（GLUE、SuperGLUE、HELM），并分化出三大经典类型：
 
-### 1. 考试型基准（Exam Benchmarks）
+### 13.2.1 考试型基准（Exam Benchmarks）
 - **MMLU → MMLU-Pro**：将跨学科选择题打包成“大模型高考”。原版 MMLU 四选一随机猜测保底就有 25% 正确率；**MMLU-Pro** 提高难度、扩展选项，并清晰展示了**评测协议的重要性**——允许模型输出思维链（Chain-of-Thought）与要求直接作答（Direct Answer）会带来显著分数差异。
 - **GPQA → Humanity's Last Exam (HLE)**：随着模型快速刷爆小学（GSM8K）、高中（AMC）、竞赛（AIME）题库，基准难度一路攀升至博士生级别甚至人类前沿难题；数据来源也随之从“网上抓现成题库”转向“重金聘请领域专家手工原创”。
 
-### 2. 对话与偏好基准（Chat Benchmarks）
+### 13.2.2 对话与偏好基准（Chat Benchmarks）
 开放式指令遵循没有唯一标准答案，由此催生了两条路线：
 
 ![Slide 20: Chatbot Arena 盲测成对投票界面与模型间胜率热力图](./lec13/slides_png/slide_20.png)
@@ -36,14 +36,14 @@
 - **Chatbot Arena（现 LMArena）**：由 UC Berkeley SkyLab 发起，采用匿名双模型盲测（A/B 投票）并基于胜率矩阵计算 **Elo 评分**。Elo 机制的巨大优势是**不易饱和（Harder to Saturate）**——你的分数永远取决于你相对于最强对手的表现，对手越强，天花板就越高。
 - **AlpacaEval（Stanford Hashimoto 组）**：为降低人类标注成本，结合通用/特定 Rubric 用强模型（如 GPT-4）替代人类做自动裁判，并通过 Bootstrap 置信区间验证其与人类判断的一致性。
 
-### 3. 安全与行为基准（Safety Benchmarks：HarmBench / AIR-Bench）
+### 13.2.3 安全与行为基准（Safety Benchmarks：HarmBench / AIR-Bench）
 与考察“能不能做（Capability）”的考试基准不同，安全基准考察的是**行为边界（Behavior）**——例如面对恶意请求是否稳定拒答，以及在“明确应拒答—灰区—明确应回答”的光谱上如何精准拿捏分寸。
 
 > **课堂 Q&A（基准跑分低时该怎么办？）**：John 指出有三条干预路径：（1）数据干预（补充 SFT/RL 训练数据）；（2）系统/脚手架干预（在 Prompt 中明确拒答规则，或收紧/白名单化联网权限）；（3）反查评测本身是否格式失真。
 
 ---
 
-## [00:27:30] 基准的价值与“阴暗面”（Benchmaxing）
+## 13.3 基准的价值与“阴暗面”（Benchmaxing）
 
 从 ImageNet 到 Netflix Prize 再到现代 Agent 榜单，基准承担着**度量尺、研究方向标、社区共同语言与商业沟通媒介（Model Card）**四大功能。
 
@@ -53,13 +53,13 @@
 
 ---
 
-## [00:33:30] Agent 基准的设计框架：任务定义与评测协议
+## 13.4 Agent 基准的设计框架：任务定义与评测协议
 
 Agent 基准与普通大模型基准的本质区别在于：**它要求模型在多轮交互中调用工具、感知外部环境反馈并持续决策**（单轮超长 CoT 数学推理仍属于非智能体基准）。
 
 任何 Agent 基准都可以拆解为两大核心模块：
 
-### 模块 1：任务定义（Task Formulation）
+### 13.4.1 模块 1：任务定义（Task Formulation）
 由**问题陈述（Problem Statement）**、**环境（Environment）**与**验证机制（Verification）**三元组构成：
 - **问题陈述光谱**：从高度明确约束（WebShop：“买一双 30 美元以下的红色篮球鞋”）→ 半开放（SWE-bench：解决某个 Issue，不限定具体改法）→ 完全开放竞争（CodeClash、VendingBench、炒股竞赛）。
 - **环境选择**：终端沙箱（Docker/VM）、真实网页（面临动态变化与法律风险）还是自建高仿网站（如用 PostgreSQL + OpenStreetMap 克隆电商与地图）。
@@ -69,7 +69,7 @@ Agent 基准与普通大模型基准的本质区别在于：**它要求模型在
 
 如图 36 左表所示，验证机制可按**二元/连续**与**静态参考/相对基线**划为四个象限：静态二元涵盖答案匹配（BrowseComp）、单元测试（SWE-bench、Terminal-Bench）与状态检查（WebArena、OSWorld、$\tau$-bench）；相对二元如对抗胜负（CodeClash）；静态连续如部分得分/净值（WebShop、Vending-Bench）；相对连续则如按人类专家加速比归一化的 AIRS-bench 与 SWE-fficiency（见右下方榜单）。
 
-### 模块 2：评测协议（Evaluation Protocol）
+### 13.4.2 模块 2：评测协议（Evaluation Protocol）
 论文中往往只占半页，却直接决定各家分数能否公平对比（Apples-to-Apples）：
 - **脚手架（Harness）**：固定统一脚手架（如 `mini-SWE-agent` 仅提供单一 Bash 工具）还是允许各家提交自研脚手架（如 Claude Code、OpenHands、Codex）并在榜单中明确标注？（例如原版 SWE-bench 最初甚至是 BM25 检索 + 单次编辑的固定工作流，直到 SWE-agent / Devin 才演变为自主终端 Agent。）
 - **采样次数与聚合方式**：跑 1 次还是跑 5 次？取均值、`pass@k` 还是 `pass^k`？
@@ -77,7 +77,7 @@ Agent 基准与普通大模型基准的本质区别在于：**它要求模型在
 
 ---
 
-## [00:51:50] 经典 Agent 基准演进全景
+## 13.5 经典 Agent 基准演进全景
 
 沿着“**更真实、更少保姆式简化、更长周期**”的主线，Agent 基准经历了清晰的代际演进：
 
@@ -94,13 +94,13 @@ Agent 基准与普通大模型基准的本质区别在于：**它要求模型在
 
 ---
 
-## [01:10:45] 好基准的七大标准、生命周期与可信分数清单
+## 13.6 好基准的七大标准、生命周期与可信分数清单
 
 基准本质上是**向外界沟通“模型能做什么、不能做什么”的载体**，并且是一种需要随模型共同演化的“活软件（Living Software）”。
 
 ![Slide 53: 好基准的本质——沟通模型能力的载体与随模型演化的“活软件”](./lec13/slides_png/slide_53.png)
 
-### 1. 基准生命周期：Propose → Adapt → Saturate → Replace
+### 13.6.1 基准生命周期：Propose → Adapt → Saturate → Replace
 
 ![Slide 61: 七大领域代表性基准的生命周期演进路线](./lec13/slides_png/slide_61.png)
 
@@ -113,7 +113,7 @@ Agent 基准与普通大模型基准的本质区别在于：**它要求模型在
 - **Terminal**：Terminal-Bench 1.0 ⇒ 2.1 ⇒ 4.0
 - **Tool Use / Customer Service**：ToolEmu ⇒ $\tau$-bench ⇒ $\tau^2$-bench
 
-### 2. “好基准”七项检查清单（Good Benchmarks Checklist）
+### 13.6.2 “好基准”七项检查清单（Good Benchmarks Checklist）
 
 ![Slide 62: “好基准”七大核心属性检查清单](./lec13/slides_png/slide_62.png)
 
@@ -126,7 +126,7 @@ Agent 基准与普通大模型基准的本质区别在于：**它要求模型在
 - **Interpretable（可解释性）**：Agent 失败时能否看清原因？提供清晰论文、代码库与在线 **Trajectory Viewer** 至关重要。
 - **Durable（持久抗污染）**：是否抗捷径作弊与数据污染？常见解法包括维护**私有测试集**（SWE-bench Pro）、**专家全新原创**（DeepSWE）以及**持续滚动更新实时题库**（LiveCodeBench / SWE-rebench）。
 
-### 3. “可信分数”四项检查清单（Trustworthy Score Checklist）
+### 13.6.3 “可信分数”四项检查清单（Trustworthy Score Checklist）
 
 ![Slide 69: 评测报告的“可信分数”四项检查清单](./lec13/slides_png/slide_69.png)
 
