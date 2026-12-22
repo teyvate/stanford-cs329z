@@ -1,4 +1,4 @@
-# Lecture 2: LLMs for Builders
+# 第 2 讲：面向构建者的大语言模型（LLMs for Builders）
 
 - **课程**：Stanford CS329Z: Engineering AI Agents（Fall 2026）
 - **主讲**：Michael Ryan（联合授课：Diyi Yang、John Yang）
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. 开场与大语言模型技术栈（The LLM Stack）`[00:00:05]`
+## [00:00:05] 开场与大语言模型技术栈（The LLM Stack）
 
 欢迎来到 CS329Z 的第二讲。我是主讲之一 Michael Ryan，今天我们要讲的主题是 **LLMs for Builders（面向构建者的大语言模型）**。
 
@@ -27,7 +27,7 @@
 
 ---
 
-## 2. 什么是语言模型与采样解码策略 `[00:03:55]`
+## [00:03:55] 什么是语言模型与采样解码策略
 
 ### 语言模型的数学本质 `[00:04:00]`
 
@@ -79,7 +79,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ---
 
-## 3. 语言模型架构：Transformer、自注意力与线性注意力 `[00:16:05]`
+## [00:16:05] 语言模型架构：Transformer、自注意力与线性注意力
 
 早期的语言模型架构从 2010 年前的 **N-gram 统计模型**（纯靠统计词频共现算条件概率），演进到 2003 年首个神经网络语言模型、2010 年 RNN、2014 年 LSTM。如今统治现代大模型的则是 Google 2017 年在 *Attention Is All You Need* 中提出的 **Transformer**。原论文采用 Encoder–Decoder 架构，但现代大语言模型绝大多数是 **Decoder-only（仅解码器）** 架构，下面我们一步步拆解它的内部计算。
 
@@ -140,7 +140,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ---
 
-## 4. 大语言模型训练全链路：Pretraining → Midtraining → Post-training `[00:36:00]`
+## [00:36:00] 大语言模型训练全链路：Pretraining → Midtraining → Post-training
 
 ### 损失函数：交叉熵损失（Cross-Entropy Loss）`[00:36:05]`
 
@@ -196,7 +196,7 @@ $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$$
 
 ---
 
-## 5. 大语言模型推理与测试时扩展（Inference & Test-Time Scaling）`[00:52:45]`
+## [00:52:45] 大语言模型推理与测试时扩展（Inference & Test-Time Scaling）
 
 ### Prefill vs. Decode、Roofline 模型与 KV Cache `[00:52:55]`
 
@@ -243,7 +243,7 @@ LLM 一次推理天然分为两个瓶颈截然不同的阶段：
 
 ---
 
-## 6. 面向 Agent 的 LLM 工程：结构化 I/O、上下文工程与递归语言模型 `[01:05:00]`
+## [01:05:00] 面向 Agent 的 LLM 工程：结构化 I/O、上下文工程与递归语言模型
 
 回到第 1 讲的 Agent 骨架图，既然我们把 `LLM Core` 嵌入在复合系统里，就必须解决两大工程核心问题：**如何可靠地约束模型输入输出（Structured I/O）**，以及**如何高效管理塞进模型的上下文（Context Engineering）**。
 

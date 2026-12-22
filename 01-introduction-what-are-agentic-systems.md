@@ -1,4 +1,4 @@
-# Lecture 1: Introduction — What Are Agentic Systems?
+# 第 1 讲：导论——什么是智能体系统（Introduction: What Are Agentic Systems?）
 
 - **课程**：Stanford CS329Z: Engineering AI Agents（Fall 2026）
 - **主讲**：Diyi Yang（联合授课：Michael Ryan、John Yang）
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. 开场、讲师介绍与课程概览 `[00:00:05]`
+## [00:00:05] 开场、讲师介绍与课程概览
 
 欢迎大家来到 CS329Z: Engineering AI Agents（构建 AI Agent 工程）。今天的主题是 Agentic Systems（智能体系统）导论。
 
@@ -54,7 +54,7 @@
 
 ---
 
-## 2. AI Agent 的发展简史 `[00:07:41]`
+## [00:07:41] AI Agent 的发展简史
 
 今天的核心学习目标，是熟悉构建在大语言模型之上的 Agent 循环（Agent Loop）及其关键组件。“Agent”是当下最热门的词之一，但这个概念其实有着跨越几十年的演进史。
 
@@ -105,7 +105,7 @@
 
 ---
 
-## 3. 解剖一个 LLM Agent：核心架构与五大组件 `[00:21:45]`
+## [00:21:45] 解剖一个 LLM Agent：核心架构与五大组件
 
 接下来我们把一个现代 LLM Agent “拆开来看”，弄清它究竟由什么构成。
 
@@ -138,7 +138,7 @@
 
 ---
 
-## 4. 规划与推理（Planning & Reasoning）`[00:28:00]`
+## [00:28:00] 规划与推理（Planning & Reasoning）
 
 接下来我们逐一深入骨架图中的核心模块，首先看 **Planning & Reasoning**。
 
@@ -227,7 +227,7 @@
 
 ---
 
-## 5. Agent 记忆架构（Memory）`[00:43:11]`
+## [00:43:11] Agent 记忆架构（Memory）
 
 骨架图的下一个关键组件是 **Memory**。为什么尽管 LLM 的上下文窗口越来越大，我们仍然需要专门设计记忆系统？有两个核心原因：
 1. **窗口终究装不下长周期事件流**：如今的长周期（Long-horizon）Agent 可能连续在你的项目上工作 3 个多小时，产生的海量交互和日志很难全部塞进上下文窗口。
@@ -247,7 +247,7 @@
 
 ---
 
-## 6. 工具使用（Tool Use）：Toolformer 与 Gorilla `[00:46:45]`
+## [00:46:45] 工具使用（Tool Use）：Toolformer 与 Gorilla
 
 工具使用（我们会在下周三深入展开）让 Agent 能够调用搜索、代码执行器等外部能力。
 
@@ -278,7 +278,7 @@
 
 ---
 
-## 7. 复合 AI 系统（Compound AI Systems）`[00:53:41]`
+## [00:53:41] 复合 AI 系统（Compound AI Systems）
 
 把 LLM 与外部组件组装成真实产品时，我们称之为**复合 AI 系统（Compound AI Systems）**。面对如此多令人眼花缭乱的组件，为了让 Agent 工程更有章法，本课程将其划分为**三个层次**（也是后半学期的排课主线）：
 1. **系统层（System）**：架构设计——包含哪些组件、它们如何连接（即前面讲的全部内容）；
@@ -320,7 +320,7 @@
 
 ---
 
-## 8. 构建 Agent 的核心挑战 `[01:01:08]`
+## [01:01:08] 构建 Agent 的核心挑战
 
 尽管 Agent 的能力令人印象深刻，但它们也带来了严峻的新兴工程挑战：
 - **可靠性（Reliability）**：多步执行中存在误差级联放大（Error compounding / cascade）；
