@@ -20,8 +20,10 @@
   },
 )
 
+#let sect = math.class("binary", "\u{2229}")
+
 #set text(
-  font: ("Noto Sans CJK SC", "Noto Sans", "DejaVu Sans"),
+  font: ("Noto Sans CJK SC", "DejaVu Sans"),
   size: 10pt,
   lang: "zh",
   region: "cn",
