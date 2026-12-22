@@ -25,7 +25,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: '开始阅读', link: '/01-introduction-what-are-agentic-systems' },
       { text: '全书目录', link: '/README' },
-      { text: '下载整书 PDF', link: '/stanford-cs329z.pdf', target: '_blank' },
+      { text: '下载整书 PDF', link: '/stanford-cs329z/stanford-cs329z.pdf', target: '_blank' },
       { text: '课程官网', link: 'https://cs329z.stanford.edu/' }
     ],
 
