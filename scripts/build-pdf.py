@@ -16,8 +16,8 @@ BUILD_DIR = ROOT / ".pdf-build"
 IMG_DIR = BUILD_DIR / "img"
 OUTPUT_PDF = DIST_DIR / "stanford-cs329z.pdf"
 
-MAX_IMG_WIDTH = 1500
-JPEG_QUALITY = 84
+MAX_IMG_WIDTH = 1100
+JPEG_QUALITY = 72
 
 
 def convert_png_to_jpeg(src_rel: str) -> str:
@@ -90,7 +90,7 @@ def main() -> None:
     cmd = [
         "pandoc",
         str(merged_md),
-        "--from=markdown+tex_math_dollars+pipe_tables+fenced_code_blocks+backtick_code_blocks+task_lists+raw_attribute",
+        "--from=gfm+tex_math_dollars+raw_attribute",
         "--pdf-engine=typst",
         "--include-in-header",
         str(ROOT / "scripts" / "typst-header.typ"),
