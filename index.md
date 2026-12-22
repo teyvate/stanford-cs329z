@@ -19,6 +19,9 @@ hero:
     - theme: alt
       text: 课程官网 ↗
       link: https://cs329z.stanford.edu/
+    - theme: alt
+      text: GitHub 仓库 ↗
+      link: https://github.com/teyvate/stanford-cs329z
 
 features:
   - icon: 📚

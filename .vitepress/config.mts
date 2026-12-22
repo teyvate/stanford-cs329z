@@ -112,6 +112,10 @@ export default defineConfig({
     sidebarMenuLabel: '课程目录',
     returnToTopLabel: '回到顶部',
 
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/teyvate/stanford-cs329z' }
+    ],
+
     footer: {
       message: '基于 Stanford CS329Z (Fall 2026) 公开课程视频与幻灯片精编',
       copyright: '仅供学习交流 · 原始课程版权归 Stanford University 所有'
