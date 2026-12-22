@@ -2,6 +2,7 @@
 node_modules/
 .vitepress/cache/
 .vitepress/dist/
+.pdf-build/
 .DS_Store
 
 # Local raw artifacts (PDFs, text indices, unreferenced slides)

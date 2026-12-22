@@ -34,27 +34,16 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build with VitePress
         run: pnpm run docs:build
-      - name: Install CJK fonts, Ghostscript, and Playwright Chromium
+      - name: Setup Pandoc
+        uses: r-lib/actions/setup-pandoc@v2
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v5
+      - name: Install CJK fonts and Pillow
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk ghostscript
-          pnpm exec playwright install chromium --with-deps
-      - name: Export and compress complete book PDF
-        run: |
-          pnpm run docs:pdf
-          gs -sDEVICE=pdfwrite \
-            -dCompatibilityLevel=1.5 \
-            -dPDFSETTINGS=/ebook \
-            -dDownsampleColorImages=true \
-            -dColorImageResolution=180 \
-            -dGrayImageResolution=180 \
-            -dColorImageDownsampleType=/Bicubic \
-            -dAutoRotatePages=/None \
-            -dNOPAUSE -dQUIET -dBATCH \
-            -sOutputFile=.vitepress/dist/stanford-cs329z.compressed.pdf \
-            .vitepress/dist/stanford-cs329z.pdf
-          mv .vitepress/dist/stanford-cs329z.compressed.pdf .vitepress/dist/stanford-cs329z.pdf
-          ls -lh .vitepress/dist/stanford-cs329z.pdf
+          sudo apt-get install -y fonts-noto-cjk python3-pil
+      - name: Build complete book PDF (Pandoc + Typst)
+        run: pnpm run docs:pdf
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
