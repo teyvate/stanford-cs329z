@@ -35,15 +35,32 @@
 ## 目录结构说明
 
 ```text
-cs329z/
+stanford-cs329z/
+├── index.md                                         # VitePress 电子书首页
 ├── README.md                                        # 全书总目录（本文件）
 ├── 01-introduction-what-are-agentic-systems.md      # 第 01 讲正文
 ├── ...
 ├── 19-proactive-agents.md                           # 第 19 讲正文
-├── manifest.json                                    # 课程官方元数据清单
-└── lec01/ ... lec19/                                # 各讲原始 PDF、文本提取及高清 PNG 幻灯片
-    ├── lectureXX.pdf
-    ├── slides_text.json
-    ├── dedup_index.txt
-    └── slides_png/slide_XX.png
+├── lec01/ ... lec19/
+│   └── slides_png/slide_XX.png                      # 正文引用的 172 张高清幻灯片截图
+├── .vitepress/
+│   ├── config.mts                                   # VitePress 站点配置（侧边栏、检索、MathJax）
+│   └── theme/
+│       ├── index.ts                                 # 自定义主题（幻灯片点击放大灯箱）
+│       └── custom.css                               # 中英文书稿排版与深浅色样式
+├── scripts/
+│   ├── build-pdf.py                                 # Pandoc + Typst 整书 PDF 构建脚本
+│   └── typst-header.typ                             # Typst 书籍排版样式定义
+├── .github/workflows/deploy.yml                     # GitHub Pages 自动构建与整书 PDF 发布工作流
+├── package.json                                     # pnpm 脚本与依赖声明
+└── pnpm-lock.yaml                                   # pnpm 依赖锁文件
+```
+
+## 本地预览与 PDF 构建
+
+```bash
+pnpm install            # 安装依赖
+pnpm run docs:dev       # 本地启动 VitePress 阅读预览
+pnpm run docs:build     # 构建静态站点到 .vitepress/dist/
+pnpm run docs:pdf       # 使用 Pandoc + Typst 生成整书 PDF（需安装 pandoc、typst 与 Pillow）
 ```
