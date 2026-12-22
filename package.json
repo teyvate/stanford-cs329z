@@ -1,0 +1,17 @@
+{
+  "name": "stanford-cs329z-notes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.6.5",
+  "description": "Stanford CS329Z: Engineering AI Agents (Fall 2026) — 完整中文精编课程书稿",
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "markdown-it-mathjax3": "^4.3.2",
+    "vitepress": "^1.6.3"
+  }
+}
