@@ -34,6 +34,13 @@ jobs:
         run: pnpm install --no-frozen-lockfile
       - name: Build with VitePress
         run: pnpm run docs:build
+      - name: Install CJK fonts and Playwright Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          pnpm exec playwright install chromium --with-deps
+      - name: Export complete book PDF
+        run: pnpm run docs:pdf
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

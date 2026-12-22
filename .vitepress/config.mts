@@ -7,6 +7,7 @@ export default defineConfig({
   description: 'Stanford CS329Z: Engineering AI Agents (Fall 2026) — 完整中文精编课程书稿',
   cleanUrls: true,
   lastUpdated: false,
+  ignoreDeadLinks: [/stanford-cs329z\.pdf$/],
 
   head: [
     ['meta', { name: 'theme-color', content: '#8C1515' }]
@@ -24,6 +25,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: '开始阅读', link: '/01-introduction-what-are-agentic-systems' },
       { text: '全书目录', link: '/README' },
+      { text: '下载整书 PDF', link: '/stanford-cs329z.pdf', target: '_blank' },
       { text: '课程官网', link: 'https://cs329z.stanford.edu/' }
     ],
 

@@ -10,6 +10,10 @@ hero:
       text: 开始阅读 · 第 01 讲
       link: /01-introduction-what-are-agentic-systems
     - theme: alt
+      text: 下载整书 PDF
+      link: /stanford-cs329z.pdf
+      target: _blank
+    - theme: alt
       text: 完整课程目录
       link: /README
     - theme: alt

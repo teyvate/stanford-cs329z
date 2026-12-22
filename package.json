@@ -8,10 +8,13 @@
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",
-    "docs:preview": "vitepress preview"
+    "docs:preview": "vitepress preview",
+    "docs:pdf": "node scripts/export-pdf.mjs"
   },
   "devDependencies": {
     "markdown-it-mathjax3": "^4.3.2",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.51.0",
     "vitepress": "^1.6.3"
   }
 }

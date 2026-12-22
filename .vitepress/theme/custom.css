@@ -6,7 +6,7 @@
   --vp-c-brand-soft: rgba(140, 21, 21, 0.12);
 
   --vp-font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    'Hiragino Sans GB', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
   --vp-font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
     Monaco, Consolas, monospace;
 
@@ -164,4 +164,66 @@
   margin-top: 6px;
   color: rgba(255, 255, 255, 0.5);
   font-size: 12px;
+}
+
+/* Dedicated print layout for full-book PDF export */
+@media print {
+  .VPNav,
+  .VPSidebar,
+  .VPLocalNav,
+  .VPDocAside,
+  .VPDocFooter,
+  .VPFooter,
+  .VPBackdrop,
+  .cs329z-lightbox {
+    display: none !important;
+  }
+
+  .VPContent,
+  .VPDoc,
+  .VPDoc .container,
+  .VPDoc .content,
+  .VPDoc .content-container,
+  .VPDoc .main {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .vp-doc {
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #1f2328 !important;
+  }
+
+  .vp-doc h1,
+  .vp-doc h2,
+  .vp-doc h3,
+  .vp-doc h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .vp-doc img {
+    max-height: 75vh;
+    width: auto;
+    max-width: 100%;
+    box-shadow: none !important;
+    border: 1px solid #d0d7de !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vp-doc pre,
+  .vp-doc blockquote,
+  .vp-doc table,
+  .vp-doc mjx-container[display='true'] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vp-doc a {
+    text-decoration: none;
+  }
 }
